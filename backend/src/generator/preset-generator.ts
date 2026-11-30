@@ -1,5 +1,5 @@
 import { GeneratePreset } from './dto/generate-data.dto';
-import { getFaker, type DataLocale } from './faker-locale';
+import { getFaker, generatePersonName, type DataLocale } from './faker-locale';
 import { UMAMUSUME_NAMES } from './umamusume-names';
 import { generateEplTable } from './epl-generator';
 
@@ -84,14 +84,17 @@ export function generatePreset(
         };
       }
 
-      case GeneratePreset.EMPLOYEES:
+      case GeneratePreset.EMPLOYEES: {
+        const { firstName, lastName, fullName } = generatePersonName(locale);
+
         return {
           id: faker.string.uuid(),
-          fullName: faker.person.fullName(),
-          email: faker.internet.exampleEmail(),
+          fullName,
+          email: faker.internet.exampleEmail({ firstName, lastName }),
           jobTitle: faker.person.jobTitle(),
           department: faker.commerce.department(),
         };
+      }
 
       case GeneratePreset.ORDERS: {
         const product = faker.helpers.arrayElement(PRODUCT_CATALOG);
@@ -110,7 +113,7 @@ export function generatePreset(
 
         return {
           orderId: faker.string.uuid(),
-          customerName: faker.person.fullName(),
+          customerName: generatePersonName(locale).fullName,
           product: `${product.name[locale]} - ${color[locale]}`,
           quantity,
           unitPrice,
@@ -148,13 +151,16 @@ export function generatePreset(
         };
       }
 
-      default:
+      default: {
+        const { firstName, lastName, fullName } = generatePersonName(locale);
+
         return {
           id: faker.string.uuid(),
-          fullName: faker.person.fullName(),
-          email: faker.internet.exampleEmail(),
+          fullName,
+          email: faker.internet.exampleEmail({ firstName, lastName }),
           phone: faker.phone.number(),
         };
+      }
     }
   });
 }

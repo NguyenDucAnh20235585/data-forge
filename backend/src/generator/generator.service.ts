@@ -1,5 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { getFaker, type DataLocale } from './faker-locale';
+import { getFaker, generatePersonName, type DataLocale } from './faker-locale';
 import { GeneratePreset } from './dto/generate-data.dto';
 import { generatePreset } from './preset-generator';
 import { generatePattern } from './pattern-generator';
@@ -115,7 +115,12 @@ export class GeneratorService {
 
     const records: Record<string, string | number | boolean>[] = [];
 
-    for (const batch of this.createCustomBatches(count, fields, faker)) {
+    for (const batch of this.createCustomBatches(
+      count,
+      fields,
+      faker,
+      locale,
+    )) {
       records.push(...batch);
     }
     ensureResponseSize(records);
@@ -164,13 +169,14 @@ export class GeneratorService {
       maxCells: MAX_CUSTOM_CELLS,
     });
 
-    yield* this.createCustomBatches(count, fields, faker);
+    yield* this.createCustomBatches(count, fields, faker, locale);
   }
 
   private *createCustomBatches(
     count: number,
     fields: CustomField[],
     faker: ReturnType<typeof getFaker>,
+    locale: DataLocale,
     batchSize = 50,
   ): Generator<Record<string, string | number | boolean>[]> {
     for (let start = 0; start < count; start += batchSize) {
@@ -179,7 +185,7 @@ export class GeneratorService {
       const size = Math.min(batchSize, count - start);
 
       for (let i = 0; i < size; i++) {
-        batch.push(this.createCustomRecord(fields, faker));
+        batch.push(this.createCustomRecord(fields, faker, locale));
       }
 
       yield batch;
@@ -189,6 +195,7 @@ export class GeneratorService {
   private createCustomRecord(
     fields: CustomField[],
     faker: ReturnType<typeof getFaker>,
+    locale: DataLocale,
   ): Record<string, string | number | boolean> {
     const record = Object.create(null) as Record<
       string,
@@ -197,7 +204,7 @@ export class GeneratorService {
 
     for (const field of fields) {
       if (field.type === 'personName') {
-        record[field.name] = faker.person.fullName();
+        record[field.name] = generatePersonName(locale).fullName;
       } else if (field.type === 'firstName') {
         record[field.name] = faker.person.firstName();
       } else if (field.type === 'lastName') {
