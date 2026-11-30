@@ -5,6 +5,7 @@ import { generatePreset } from './preset-generator';
 import { generatePattern } from './pattern-generator';
 import { ensureResponseSize } from './response-size';
 import { generateEplSeason } from './epl-generator';
+import { PRODUCT_CATALOG } from './product-catalog';
 
 import {
   MAX_QUICK_RECORDS,
@@ -222,7 +223,8 @@ export class GeneratorService {
       } else if (field.type === 'boolean') {
         record[field.name] = faker.datatype.boolean();
       } else if (field.type === 'productName') {
-        record[field.name] = faker.commerce.productName();
+        record[field.name] =
+          faker.helpers.arrayElement(PRODUCT_CATALOG).name[locale];
       } else if (field.type === 'companyName') {
         record[field.name] = faker.company.name();
       } else if (field.type === 'number') {

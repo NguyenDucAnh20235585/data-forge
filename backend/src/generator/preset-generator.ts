@@ -37,6 +37,87 @@ const API_ROUTES = [
   { method: 'PATCH', endpoint: '/api/users/me', successStatus: 200 },
 ];
 
+const EMPLOYEE_DEPARTMENTS = [
+  {
+    en: 'Engineering',
+    vi: 'Kỹ thuật',
+    ja: '技術部',
+    jobs: [
+      {
+        en: 'Software Engineer',
+        vi: 'Kỹ sư phần mềm',
+        ja: 'ソフトウェアエンジニア',
+      },
+      { en: 'QA Engineer', vi: 'Kỹ sư kiểm thử', ja: 'QAエンジニア' },
+    ],
+  },
+  {
+    en: 'Human Resources',
+    vi: 'Nhân sự',
+    ja: '人事部',
+    jobs: [
+      { en: 'HR Manager', vi: 'Trưởng phòng nhân sự', ja: '人事部長' },
+      { en: 'Recruiter', vi: 'Chuyên viên tuyển dụng', ja: '採用担当者' },
+    ],
+  },
+  {
+    en: 'Sales',
+    vi: 'Kinh doanh',
+    ja: '営業部',
+    jobs: [
+      { en: 'Sales Manager', vi: 'Trưởng phòng kinh doanh', ja: '営業部長' },
+      {
+        en: 'Sales Representative',
+        vi: 'Nhân viên kinh doanh',
+        ja: '営業担当者',
+      },
+    ],
+  },
+  {
+    en: 'Marketing',
+    vi: 'Tiếp thị',
+    ja: 'マーケティング部',
+    jobs: [
+      {
+        en: 'Marketing Manager',
+        vi: 'Trưởng phòng tiếp thị',
+        ja: 'マーケティング部長',
+      },
+      {
+        en: 'Content Specialist',
+        vi: 'Chuyên viên nội dung',
+        ja: 'コンテンツ担当者',
+      },
+    ],
+  },
+  {
+    en: 'Finance',
+    vi: 'Tài chính',
+    ja: '財務部',
+    jobs: [
+      { en: 'Accountant', vi: 'Kế toán viên', ja: '経理担当者' },
+      {
+        en: 'Financial Analyst',
+        vi: 'Chuyên viên phân tích tài chính',
+        ja: '財務アナリスト',
+      },
+    ],
+  },
+  {
+    en: 'Operations',
+    vi: 'Vận hành',
+    ja: '業務部',
+    jobs: [
+      { en: 'Operations Manager', vi: 'Quản lý vận hành', ja: '業務管理者' },
+      {
+        en: 'Operations Specialist',
+        vi: 'Chuyên viên vận hành',
+        ja: '業務担当者',
+      },
+    ],
+  },
+];
+
 export function generatePreset(
   count: number,
   preset: GeneratePreset,
@@ -86,13 +167,15 @@ export function generatePreset(
 
       case GeneratePreset.EMPLOYEES: {
         const { firstName, lastName, fullName } = generatePersonName(locale);
+        const department = faker.helpers.arrayElement(EMPLOYEE_DEPARTMENTS);
+        const jobTitle = faker.helpers.arrayElement(department.jobs);
 
         return {
           id: faker.string.uuid(),
           fullName,
           email: faker.internet.exampleEmail({ firstName, lastName }),
-          jobTitle: faker.person.jobTitle(),
-          department: faker.commerce.department(),
+          jobTitle: jobTitle[locale],
+          department: department[locale],
         };
       }
 
