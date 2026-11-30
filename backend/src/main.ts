@@ -11,6 +11,8 @@ async function bootstrap() {
     app.set('trust proxy', 1);
   }
 
+  app.useBodyParser('json', { limit: '512kb' });
+
   const corsOrigin =
     process.env.CORS_ORIGIN ??
     (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173');
