@@ -88,7 +88,7 @@ export function generatePreset(
         return {
           id: faker.string.uuid(),
           fullName: faker.person.fullName(),
-          email: faker.internet.email(),
+          email: faker.internet.exampleEmail(),
           jobTitle: faker.person.jobTitle(),
           department: faker.commerce.department(),
         };
@@ -152,7 +152,7 @@ export function generatePreset(
         return {
           id: faker.string.uuid(),
           fullName: faker.person.fullName(),
-          email: faker.internet.email(),
+          email: faker.internet.exampleEmail(),
           phone: faker.phone.number(),
         };
     }

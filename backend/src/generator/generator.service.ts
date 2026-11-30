@@ -224,7 +224,7 @@ export class GeneratorService {
           max: field.max ?? 100,
         });
       } else if (field.type === 'email') {
-        record[field.name] = faker.internet.email();
+        record[field.name] = faker.internet.exampleEmail();
       } else if (field.type === 'string') {
         record[field.name] = faker.string.alphanumeric({
           length: field.length ?? 8,
