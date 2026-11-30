@@ -479,6 +479,15 @@ function App() {
                 }}
                 className="w-32 rounded-md border border-control-outline bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
               />
+              {isCountInvalid && (
+                <p
+                  id="count-error"
+                  role="alert"
+                  className="text-sm text-red-600 dark:text-red-400"
+                >
+                  {t("validation.recordCountRange", { max: maxRecords })}
+                </p>
+              )}
             </div>
           </div>
 

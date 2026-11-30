@@ -116,6 +116,7 @@
   "validation": {
     "emptyName": "Field name cannot be empty.",
     "duplicateName": "Field names must be unique, regardless of uppercase or lowercase.",
+    "recordCountRange": "Enter a whole number between 1 and {{max}}.",
     "nameTooLong": "Field name must not exceed 64 characters.",
     "invalidNumber": "Field \"{{name}}\": Min and Max must be valid integers. Min cannot be greater than Max.",
     "invalidString": "Field \"{{name}}\": String length must be between 1 and 100.",

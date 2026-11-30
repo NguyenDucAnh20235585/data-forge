@@ -118,6 +118,7 @@
     "emptyName": "Tên trường dữ liệu không được để trống.",
     "nameTooLong": "Tên trường dữ liệu không được vượt quá 64 ký tự.",
     "duplicateName": "Tên các trường dữ liệu không được trùng nhau, kể cả khi khác chữ hoa hoặc chữ thường.",
+    "recordCountRange": "Nhập số nguyên từ 1 đến {{max}}.",
     "invalidNumber": "Trường \"{{name}}\": Min và Max phải là số nguyên hợp lệ. Min không được lớn hơn Max.",
     "invalidString": "Trường \"{{name}}\": Độ dài chuỗi phải từ 1 đến 100.",
     "invalidChoice": "Trường \"{{name}}\": Cần ít nhất một lựa chọn không rỗng và không được có lựa chọn bỏ trống.",
