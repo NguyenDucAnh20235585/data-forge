@@ -58,6 +58,7 @@ function App() {
     total: number;
   } | null>(null);
   const [progressPhase, setProgressPhase] = useState<ProgressPhase>("idle");
+  const [showProgress, setShowProgress] = useState(false);
   const [incompleteRecords, setIncompleteRecords] = useState<GeneratedRecord[]>(
     [],
   );
@@ -218,6 +219,7 @@ function App() {
     setApiError(null);
     setStreamProgress(null);
     setIncompleteRecords([]);
+    setShowProgress(false);
     setProgressPhase("generating");
     const lastPartial: GeneratedRecord[] = [];
 
@@ -319,6 +321,13 @@ function App() {
   };
 
   useEffect(() => {
+    if (progressPhase === "generating") {
+      const timer = window.setTimeout(() => {
+        setShowProgress(true);
+      }, 250);
+
+      return () => window.clearTimeout(timer);
+    }
     if (progressPhase === "complete") {
       const frame = requestAnimationFrame(() => {
         previewRef.current?.scrollIntoView({
@@ -560,10 +569,7 @@ sm:ml-auto sm:w-44
 "
             >
               {loading ? (
-                <span
-                  role="status"
-                  className="animate-[pulse_1s_ease-in-out_infinite] motion-reduce:animate-none"
-                >
+                <span className="animate-[pulse_1s_ease-in-out_infinite] motion-reduce:animate-none">
                   {t("configuration.generating")}
                 </span>
               ) : (
@@ -571,8 +577,24 @@ sm:ml-auto sm:w-44
               )}
             </button>
           </div>
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="sr-only"
+          >
+            {progressPhase === "complete" || progressPhase === "fading"
+              ? t("generation.complete")
+              : progressPhase === "generating"
+                ? streamProgress === null
+                  ? t("generation.preparing")
+                  : streamProgress.completed >= streamProgress.total
+                    ? t("generation.finishing")
+                    : t("generation.generating")
+                : ""}
+          </p>
           <div className="mt-4">
-            {progressPhase !== "idle" && (
+            {showProgress && progressPhase !== "idle" && (
               <div
                 className={`mt-4 transition-opacity duration-300 motion-reduce:transition-none ${
                   progressPhase === "fading" ? "opacity-0" : "opacity-100"

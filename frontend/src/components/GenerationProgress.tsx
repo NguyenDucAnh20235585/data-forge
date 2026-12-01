@@ -64,7 +64,11 @@ export function GenerationProgress({
         className="relative h-8 w-full overflow-hidden rounded-full border border-fuchsia-400/20 bg-[#251B32] shadow-[inset_0_2px_8px_rgba(0,0,0,0.25)] sm:h-10"
       >
         <div
-          className="forge-energy-fill relative h-full overflow-hidden rounded-full transition-[width] duration-[1800ms] ease-out motion-reduce:transition-none"
+          className={`forge-energy-fill relative h-full overflow-hidden rounded-full ease-out motion-reduce:transition-none ${
+            confirmedComplete
+              ? "transition-none"
+              : "transition-[width] duration-[700ms]"
+          }`}
           data-complete={confirmedComplete}
           style={{ width: `${percentage ?? 0}%` }}
         >
