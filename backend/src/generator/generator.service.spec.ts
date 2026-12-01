@@ -13,9 +13,12 @@ jest.mock('@faker-js/faker', () => {
     },
     person: {
       fullName: () => 'Test User',
+      firstName: () => 'Test',
+      lastName: () => 'User',
     },
     internet: {
       email: () => 'test@example.com',
+      exampleEmail: () => 'test.user@example.com',
     },
     phone: {
       number: () => '0123456789',
@@ -32,6 +35,44 @@ jest.mock('@faker-js/faker', () => {
 
 describe('GeneratorService', () => {
   let service: GeneratorService;
+
+  const invalidFieldCases = [
+    {
+      label: 'duplicate field names',
+      fields: [
+        { name: 'score', type: 'number' as const },
+        { name: 'score', type: 'number' as const },
+      ],
+      message: 'Field names must be unique.',
+    },
+    {
+      label: 'invalid number range',
+      fields: [{ name: 'score', type: 'number' as const, min: 100, max: 1 }],
+      message: 'Invalid number range.',
+    },
+    {
+      label: 'invalid choice options',
+      fields: [{ name: 'status', type: 'choice' as const, options: [] }],
+      message: 'Invalid choice options.',
+    },
+    {
+      label: 'invalid date range',
+      fields: [
+        {
+          name: 'date',
+          type: 'date' as const,
+          startDate: '2024-12-31',
+          endDate: '2024-01-01',
+        },
+      ],
+      message: 'Invalid date range.',
+    },
+    {
+      label: 'empty pattern',
+      fields: [{ name: 'code', type: 'pattern' as const, pattern: '' }],
+      message: 'Invalid pattern.',
+    },
+  ];
 
   it('rejects excessive generation workload', () => {
     const fields = Array.from({ length: 50 }, (_, index) => ({
@@ -120,4 +161,20 @@ describe('GeneratorService', () => {
     expect(batches.map((batch) => batch.length)).toEqual([50, 50, 25]);
     expect(batches.flat()).toHaveLength(125);
   });
+
+  it.each(invalidFieldCases)(
+    'rejects $label in custom generation',
+    ({ fields, message }) => {
+      expect(() => service.generateCustom(1, fields)).toThrow(message);
+    },
+  );
+
+  it.each(invalidFieldCases)(
+    'rejects $label in custom streaming',
+    ({ fields, message }) => {
+      expect(() => [...service.generateCustomBatches(1, fields)]).toThrow(
+        message,
+      );
+    },
+  );
 });

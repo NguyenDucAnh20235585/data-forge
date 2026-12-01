@@ -39,10 +39,14 @@ describe('Generator API (e2e)', () => {
       })
       .expect(400);
 
-    expect(response.body).toMatchObject({
-      statusCode: 400,
-      message: expect.arrayContaining(['count must not be less than 1']),
-    });
+    const body: unknown = response.body;
+
+    expect(body).toHaveProperty('statusCode', 400);
+
+    expect(body).toHaveProperty(
+      'message',
+      expect.arrayContaining(['count must not be less than 1']),
+    );
   });
 
   it('streams records and ends with a done event', async () => {
