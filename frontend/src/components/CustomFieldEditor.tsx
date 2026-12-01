@@ -1,13 +1,13 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { CustomField } from "../types/generator";
+import type { EditorField } from "../types/generator";
 import CustomFieldRow from "./CustomFieldRow";
 import type { FieldValidationError } from "../utils/validateFields";
 import { useTranslation } from "react-i18next";
 
 type CustomFieldEditorProps = {
-  fields: CustomField[];
+  fields: EditorField[];
   fieldErrors: FieldValidationError[];
-  setFields: Dispatch<SetStateAction<CustomField[]>>;
+  setFields: Dispatch<SetStateAction<EditorField[]>>;
 };
 
 export default function CustomFieldEditor({
@@ -22,7 +22,7 @@ export default function CustomFieldEditor({
 
       {fields.map((field, index) => (
         <div
-          key={index}
+          key={field.id}
           data-field-index={index}
           className="mb-2 last:mb-0 scroll-mt-[88px] sm:scroll-mt-[104px] lg:scroll-mt-[152px]"
         >
@@ -39,7 +39,7 @@ export default function CustomFieldEditor({
             onTypeChange={(type) => {
               setFields((previous) =>
                 previous.map((item, i) =>
-                  i === index ? { name: item.name, type } : item,
+                  i === index ? { id: item.id, name: item.name, type } : item,
                 ),
               );
             }}

@@ -19,7 +19,12 @@ import { useTranslation } from "react-i18next";
 import { GenerationProgress } from "./components/GenerationProgress";
 import "./i18n";
 
-import type { Preset, CustomField, GeneratedRecord } from "./types/generator";
+import type {
+  Preset,
+  CustomField,
+  EditorField,
+  GeneratedRecord,
+} from "./types/generator";
 
 import PreviewTable from "./components/PreviewTable";
 import EplSeasonRecap from "./components/EplSeasonRecap";
@@ -34,6 +39,7 @@ function App() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const customFieldsRef = useRef<HTMLDivElement>(null);
   const pendingNewFieldIndexRef = useRef<number | null>(null);
+  const nextFieldIdRef = useRef(1);
   const locale =
     i18n.resolvedLanguage === "vi" || i18n.resolvedLanguage === "ja"
       ? i18n.resolvedLanguage
@@ -60,8 +66,8 @@ function App() {
   const [mode, setMode] = useState<"quick" | "custom">("quick");
   const maxRecords = mode === "custom" ? MAX_CUSTOM_RECORDS : MAX_QUICK_RECORDS;
 
-  const [fields, setFields] = useState<CustomField[]>([
-    { name: "playerName", type: "personName" },
+  const [fields, setFields] = useState<EditorField[]>([
+    { id: "field-0", name: "playerName", type: "personName" },
   ]);
 
   const isEplTable = mode === "quick" && preset === "eplTable";
@@ -88,16 +94,23 @@ function App() {
     setError("");
   };
 
+  const payloadFields = fields.map((field): CustomField => {
+    const payload: CustomField & { id?: string } = { ...field };
+    delete payload.id;
+    return payload;
+  });
+
   const currentConfig = JSON.stringify(
     isEplTable
       ? { mode, preset }
       : mode === "quick"
         ? { mode, count: effectiveCount, preset, locale }
-        : { mode, count, fields, locale },
+        : { mode, count, fields: payloadFields, locale },
   );
 
   const handleAddField = () => {
     if (hasReachedFieldLimit) return;
+    const id = `field-${nextFieldIdRef.current++}`;
     pendingNewFieldIndexRef.current = fields.length;
     updateFields((previous) => {
       let next = 2;
@@ -110,7 +123,7 @@ function App() {
         next++;
       }
 
-      return [...previous, { name: `field${next}`, type: "number" }];
+      return [...previous, { id, name: `field${next}`, type: "number" }];
     });
   };
 
@@ -213,7 +226,7 @@ function App() {
       let nextRecap: EplSeasonResponse["recap"] | null = null;
 
       if (mode === "custom") {
-        const normalizedFields = fields.map((field) =>
+        const normalizedFields = payloadFields.map((field) =>
           field.type === "choice"
             ? {
                 ...field,

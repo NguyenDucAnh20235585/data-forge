@@ -38,4 +38,8 @@ export type CustomField = {
   pattern?: string;
 };
 
+export type EditorField = CustomField & {
+  id: string;
+};
+
 export type GeneratedRecord = Record<string, string | number | boolean>;
