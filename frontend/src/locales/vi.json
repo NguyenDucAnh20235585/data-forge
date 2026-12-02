@@ -28,7 +28,7 @@
   "generation": {
     "preparing": "Đang chuẩn bị dữ liệu...",
     "generating": "Đang tạo dữ liệu...",
-    "finishing": "Đang hoàn tất chiết xuất...",
+    "finishing": "Đang hoàn tất quá trình tạo dữ liệu...",
     "complete": "Tạo dữ liệu thành công!",
     "progressLabel": "Tiến độ tạo dữ liệu",
     "records": "{{completed}} / {{total}} bản ghi",
@@ -91,7 +91,7 @@
     "choicePlaceholder": "Thường, Hiếm, Sử thi",
     "choiceHint": "Ngăn cách các lựa chọn bằng dấu phẩy, ví dụ: Thường, Hiếm, Sử thi.",
     "patternHint": "Dùng {digits:6} để tạo 6 chữ số, {letters:4} để tạo 4 chữ cái, hoặc {choice:Red|Blue} để chọn một giá trị.",
-    "quickTemplates": "Mẫu có sẵn:",
+    "quickTemplates": "Mẫu định dạng:",
     "types": {
       "personName": "Tên người",
       "productName": "Tên sản phẩm",
@@ -123,7 +123,7 @@
     "invalidString": "Trường \"{{name}}\": Độ dài chuỗi phải từ 1 đến 100.",
     "invalidChoice": "Trường \"{{name}}\": Cần ít nhất một lựa chọn không rỗng và không được có lựa chọn bỏ trống.",
     "invalidDate": "Trường \"{{name}}\": Cần nhập cả hai ngày. Ngày bắt đầu không được sau ngày kết thúc.",
-    "invalidPattern": "Pattern không hợp lệ. Xem Mẫu nhanh.",
+    "invalidPattern": "Mẫu không hợp lệ. Xem phần Mẫu định dạng.",
 
     "choiceLimit": "Trường \"{{name}}\": Tối đa 20 lựa chọn, mỗi lựa chọn không vượt quá 100 ký tự.",
     "choiceRequired": "Vui lòng nhập ít nhất một lựa chọn.",
