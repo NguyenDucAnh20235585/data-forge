@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { readStorage, writeStorage } from "../utils/storage";
 
 function SettingsMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -8,14 +9,14 @@ function SettingsMenu() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [darkMode, setDarkMode] = useState(
-    () => localStorage.getItem("data-forge-theme") === "dark",
+    () => readStorage("data-forge-theme") === "dark",
   );
 
   // Dark Mode
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
 
-    localStorage.setItem("data-forge-theme", darkMode ? "dark" : "light");
+    writeStorage("data-forge-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
   useEffect(() => {
@@ -111,7 +112,7 @@ function SettingsMenu() {
               onChange={(event) => {
                 const language = event.target.value;
 
-                localStorage.setItem("data-forge-language", language);
+                writeStorage("data-forge-language", language);
                 void i18n.changeLanguage(language);
               }}
               className="h-10 w-32 rounded-md border border-control-outline bg-surface px-3 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
