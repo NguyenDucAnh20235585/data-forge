@@ -3,7 +3,9 @@
     "title": "設定",
     "language": "言語",
     "darkMode": "ダークモード",
-    "off": "オフ"
+    "off": "オフ",
+    "open": "設定を開く",
+    "close": "設定を閉じる"
   },
   "configuration": {
     "description": "プリセットを選択するか、独自のフィールドを定義してください。",
@@ -50,13 +52,16 @@
   },
 
   "eplRecap": {
+    "points": "勝点",
+    "goalsFor": "得点",
+    "goalsAgainst": "失点",
     "title": "プレミアリーグ シーズン総括",
     "champion": "優勝クラブ",
     "championDescription": "{{gf}}得点、{{ga}}失点を記録。",
     "championsLeague": "チャンピオンズリーグ出場枠 — トップ4",
     "relegated": "降格クラブ",
     "relegationBattle": "残留争い",
-    "relegationGap": "{{survivor}}は{{relegated}}に{{gap}}ポイント差をつけて残留。",
+    "relegationGap_other": "{{survivor}}は{{relegated}}に{{count}}ポイント差をつけて残留。",
     "relegationTie": "{{survivor}}と{{relegated}}は{{points}}ポイントで並び、順位決定基準により{{survivor}}が17位。",
     "styles": {
       "attacking": "攻撃重視",
@@ -70,7 +75,7 @@
     "tieGF": "{{survivor}}は総得点で{{relegated}}を上回りました。",
     "tieFurther": "勝ち点、得失点差、総得点が同じため、Data Forgeではクラブ名のアルファベット順で順位を決定します。",
 
-    "titleGap": "{{champion}}は{{points}}ポイントで優勝し、2位の{{runnerUp}}に{{gap}}ポイント差をつけました。",
+    "titleGap_other": "{{champion}}は{{points}}ポイントで優勝し、2位の{{runnerUp}}に{{count}}ポイント差をつけました。",
     "titleGD": "{{champion}}と{{runnerUp}}は{{points}}ポイントで並びましたが、得失点差で{{champion}}が優勝しました。",
     "titleGF": "勝ち点と得失点差で並び、総得点で上回った{{champion}}が{{runnerUp}}を抑えて優勝しました。",
     "titleAlphabetical": "勝ち点、得失点差、総得点がすべて同じため、Data Forgeではクラブ名のアルファベット順で順位を決定しました。"

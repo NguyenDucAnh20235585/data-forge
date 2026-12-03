@@ -46,7 +46,7 @@ function SettingsMenu() {
     <div className="shrink-0">
       <button
         type="button"
-        aria-label="Open settings"
+        aria-label={t("settings.open")}
         aria-haspopup="dialog"
         onClick={() => {
           dialogRef.current?.showModal();
@@ -92,7 +92,7 @@ function SettingsMenu() {
 
           <button
             type="button"
-            aria-label="Close settings"
+            aria-label={t("settings.close")}
             onClick={() => dialogRef.current?.close()}
             className="rounded-md p-2 text-muted hover:bg-surface-soft hover:text-ink"
           >

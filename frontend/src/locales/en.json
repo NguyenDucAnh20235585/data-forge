@@ -3,7 +3,9 @@
     "title": "Settings",
     "language": "Language",
     "darkMode": "Dark Mode",
-    "off": "Off"
+    "off": "Off",
+    "open": "Open settings",
+    "close": "Close settings"
   },
   "configuration": {
     "description": "Choose a preset or define your own fields.",
@@ -50,13 +52,17 @@
   },
 
   "eplRecap": {
+    "points": "Pts",
+    "goalsFor": "GF",
+    "goalsAgainst": "GA",
     "title": "Premier League Season Recap",
     "champion": "Champions",
     "championDescription": "Scored {{gf}} goals and conceded {{ga}}.",
     "championsLeague": "Champions League — Top 4",
     "relegated": "Relegated Clubs",
     "relegationBattle": "Relegation Battle",
-    "relegationGap": "{{survivor}} survived, finishing {{gap}} points ahead of {{relegated}}.",
+    "relegationGap_one": "{{survivor}} survived, finishing {{count}} point ahead of {{relegated}}.",
+    "relegationGap_other": "{{survivor}} survived, finishing {{count}} points ahead of {{relegated}}.",
     "relegationTie": "{{survivor}} and {{relegated}} finished level on {{points}} points. {{survivor}} ranked 17th on tiebreakers.",
     "styles": {
       "attacking": "Attacking",
@@ -69,7 +75,8 @@
     "tieGD": "{{survivor}} and {{relegated}} finished level on points. {{survivor}} survived on goal difference.",
     "tieGF": "{{survivor}} finished above {{relegated}} on goals scored.",
     "tieFurther": "Both clubs finished level on points, goal difference, and goals scored. Data Forge uses alphabetical order as a fallback.",
-    "titleGap": "{{champion}} won the title with {{points}} points, finishing {{gap}} points ahead of {{runnerUp}}.",
+    "titleGap_one": "{{champion}} won the title with {{points}} points, finishing {{count}} point ahead of {{runnerUp}}.",
+    "titleGap_other": "{{champion}} won the title with {{points}} points, finishing {{count}} points ahead of {{runnerUp}}.",
     "titleGD": "{{champion}} and {{runnerUp}} finished level on {{points}} points. {{champion}} won the title on goal difference.",
     "titleGF": "{{champion}} won the title over {{runnerUp}} on goals scored after finishing level on points and goal difference.",
     "titleAlphabetical": "Both clubs finished level on points, goal difference, and goals scored. Data Forge used alphabetical order as a fallback."
