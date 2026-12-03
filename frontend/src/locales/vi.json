@@ -104,6 +104,12 @@
     "choiceHint": "Ngăn cách các lựa chọn bằng dấu phẩy, ví dụ: Thường, Hiếm, Sử thi.",
     "patternHint": "Dùng {digits:6} để tạo 6 chữ số, {letters:4} để tạo 4 chữ cái, hoặc {choice:Red|Blue} để chọn một giá trị.",
     "quickTemplates": "Mẫu định dạng:",
+    "templates": {
+      "orderId": "Mã đơn hàng",
+      "userCode": "Mã người dùng",
+      "invoice": "Hóa đơn",
+      "productSku": "Mã sản phẩm (SKU)"
+    },
     "types": {
       "personName": "Tên người",
       "productName": "Tên sản phẩm",

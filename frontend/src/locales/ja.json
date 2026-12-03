@@ -105,6 +105,12 @@
     "choiceHint": "選択肢をカンマで区切ってください。例：通常, レア, エピック。",
     "patternHint": "{digits:6} は6桁の数字、{letters:4} は4文字の英字、{choice:Red|Blue} は候補から1つを選びます。",
     "quickTemplates": "テンプレート:",
+    "templates": {
+      "orderId": "注文ID",
+      "userCode": "ユーザーコード",
+      "invoice": "請求書",
+      "productSku": "商品SKU"
+    },
     "types": {
       "personName": "氏名",
       "productName": "製品名",

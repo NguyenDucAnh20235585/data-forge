@@ -14,10 +14,13 @@ type CustomFieldRowProps = {
 };
 
 const PATTERN_TEMPLATES = [
-  { label: "Order ID", value: "ORD-{digits:6}" },
-  { label: "User Code", value: "USR-{letters:4}" },
-  { label: "Invoice", value: "INV-{digits:8}" },
-  { label: "Product SKU", value: "SKU-{letters:3}-{digits:4}" },
+  { labelKey: "fieldEditor.templates.orderId", value: "ORD-{digits:6}" },
+  { labelKey: "fieldEditor.templates.userCode", value: "USR-{letters:4}" },
+  { labelKey: "fieldEditor.templates.invoice", value: "INV-{digits:8}" },
+  {
+    labelKey: "fieldEditor.templates.productSku",
+    value: "SKU-{letters:3}-{digits:4}",
+  },
 ];
 
 export default function CustomFieldRow({
@@ -370,14 +373,14 @@ export default function CustomFieldRow({
                 <div className="flex flex-wrap gap-2">
                   {PATTERN_TEMPLATES.map((template) => (
                     <button
-                      key={template.label}
+                      key={template.labelKey}
                       type="button"
                       onClick={() =>
                         onConfigChange({ pattern: template.value })
                       }
                       className="rounded-md border border-control-outline bg-surface px-3 py-1.5 text-xs text-ink transition-colors hover:border-accent"
                     >
-                      {template.label}
+                      {t(template.labelKey)}
                     </button>
                   ))}
                 </div>

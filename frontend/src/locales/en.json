@@ -106,6 +106,12 @@
     "choiceHint": "Separate options with commas, e.g. Common, Rare, Epic.",
     "patternHint": "Use {digits:6} for 6 digits, {letters:4} for 4 letters, or {choice:Red|Blue} to pick a value.",
     "quickTemplates": "Quick templates:",
+    "templates": {
+      "orderId": "Order ID",
+      "userCode": "User Code",
+      "invoice": "Invoice",
+      "productSku": "Product SKU"
+    },
     "types": {
       "personName": "Person Name",
       "productName": "Product Name",
