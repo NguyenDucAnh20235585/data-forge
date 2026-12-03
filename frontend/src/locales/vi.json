@@ -23,7 +23,8 @@
     },
     "addField": "Thêm trường dữ liệu",
     "generateData": "Tạo dữ liệu",
-    "generating": "Đang tạo..."
+    "generating": "Đang tạo...",
+    "cancel": "Hủy"
   },
   "generation": {
     "preparing": "Đang chuẩn bị dữ liệu...",
@@ -76,7 +77,13 @@
 
   "errors": {
     "generateFailed": "Không thể tạo dữ liệu. Vui lòng thử lại.",
-    "partialGeneration": "Đã nhận {{count}} bản ghi. Dữ liệu chưa hoàn chỉnh — không thể xuất file."
+    "partialGeneration": "Đã nhận {{count}} bản ghi. Dữ liệu chưa hoàn chỉnh — không thể xuất file.",
+    "badRequest": "Yêu cầu tạo dữ liệu không hợp lệ.",
+    "payloadTooLarge": "Bộ dữ liệu yêu cầu quá lớn.",
+    "rateLimit": "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
+    "serverError": "Máy chủ gặp lỗi. Vui lòng thử lại.",
+    "networkError": "Không thể kết nối đến máy chủ.",
+    "retryAfter": "Thử lại sau"
   },
   "fieldEditor": {
     "fieldName": "Tên trường",

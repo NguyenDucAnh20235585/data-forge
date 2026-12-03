@@ -23,7 +23,8 @@
     },
     "addField": "フィールドを追加",
     "generateData": "データを生成",
-    "generating": "生成中..."
+    "generating": "生成中...",
+    "cancel": "キャンセル"
   },
   "generation": {
     "preparing": "データを準備中...",
@@ -77,7 +78,13 @@
 
   "errors": {
     "generateFailed": "データを生成できませんでした。もう一度お試しください。",
-    "partialGeneration": "{{count}} 件を受信しました。データが不完全なため、エクスポートできません。"
+    "partialGeneration": "{{count}} 件を受信しました。データが不完全なため、エクスポートできません。",
+    "badRequest": "データ生成リクエストが無効です。",
+    "payloadTooLarge": "要求されたデータセットが大きすぎます。",
+    "rateLimit": "リクエストが多すぎます。しばらくしてから再試行してください。",
+    "serverError": "サーバーエラーが発生しました。再試行してください。",
+    "networkError": "サーバーに接続できません。",
+    "retryAfter": "再試行まで"
   },
   "fieldEditor": {
     "fieldName": "フィールド名",
