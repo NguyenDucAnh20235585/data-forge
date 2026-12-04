@@ -234,7 +234,7 @@ export function generatePreset(
         };
       }
 
-      default: {
+      case GeneratePreset.USERS: {
         const { firstName, lastName, fullName } = generatePersonName(locale);
 
         return {
@@ -243,6 +243,11 @@ export function generatePreset(
           email: faker.internet.exampleEmail({ firstName, lastName }),
           phone: faker.phone.number(),
         };
+      }
+
+      default: {
+        const exhaustiveCheck: never = preset;
+        throw new Error(`Unhandled preset: ${exhaustiveCheck}`);
       }
     }
   });
