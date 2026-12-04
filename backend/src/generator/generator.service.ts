@@ -6,6 +6,7 @@ import { generatePattern } from './pattern-generator';
 import { ensureResponseSize } from './response-size';
 import { generateEplSeason } from './epl-generator';
 import { PRODUCT_CATALOG } from './product-catalog';
+import type { CustomFieldType } from './field-types';
 
 import {
   MAX_QUICK_RECORDS,
@@ -26,25 +27,7 @@ import {
 
 type CustomField = {
   name: string;
-  type:
-    | 'personName'
-    | 'productName'
-    | 'companyName'
-    | 'number'
-    | 'email'
-    | 'string'
-    | 'choice'
-    | 'phoneNumber'
-    | 'date'
-    | 'pattern'
-    | 'firstName'
-    | 'lastName'
-    | 'city'
-    | 'country'
-    | 'url'
-    | 'ipv4'
-    | 'uuid'
-    | 'boolean';
+  type: CustomFieldType;
   min?: number;
   max?: number;
   length?: number;

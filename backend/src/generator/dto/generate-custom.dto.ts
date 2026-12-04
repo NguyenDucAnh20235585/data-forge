@@ -14,31 +14,10 @@ import {
   IsDateString,
   ArrayMaxSize,
   MaxLength,
-  IsEnum,
 } from 'class-validator';
 
 import { MAX_CUSTOM_RECORDS, MAX_CUSTOM_FIELDS } from '../generatorLimits';
-
-export enum CustomFieldType {
-  PERSON_NAME = 'personName',
-  PRODUCT_NAME = 'productName',
-  COMPANY_NAME = 'companyName',
-  NUMBER = 'number',
-  EMAIL = 'email',
-  STRING = 'string',
-  CHOICE = 'choice',
-  PHONE_NUMBER = 'phoneNumber',
-  DATE = 'date',
-  PATTERN = 'pattern',
-  FIRST_NAME = 'firstName',
-  LAST_NAME = 'lastName',
-  CITY = 'city',
-  COUNTRY = 'country',
-  URL = 'url',
-  IPV4 = 'ipv4',
-  UUID = 'uuid',
-  BOOLEAN = 'boolean',
-}
+import { CUSTOM_FIELD_TYPES, type CustomFieldType } from '../field-types';
 
 export class CustomFieldDto {
   @Transform(({ value }: { value: unknown }) =>
@@ -88,7 +67,7 @@ export class CustomFieldDto {
   })
   pattern?: string;
 
-  @IsEnum(CustomFieldType)
+  @IsIn([...CUSTOM_FIELD_TYPES])
   type!: CustomFieldType;
 }
 

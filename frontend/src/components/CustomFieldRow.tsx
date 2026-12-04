@@ -1,7 +1,8 @@
 import { useId } from "react";
-import type { CustomField } from "../types/generator";
 import type { FieldValidationError } from "../utils/validateFields";
 import { useTranslation } from "react-i18next";
+import type { CustomField } from "../types/generator";
+import { CUSTOM_FIELD_TYPES } from "../types/generator";
 
 type CustomFieldRowProps = {
   field: CustomField;
@@ -85,32 +86,11 @@ export default function CustomFieldRow({
             onTypeChange(event.target.value as CustomField["type"])
           }
         >
-          <option value="personName">
-            {t("fieldEditor.types.personName")}
-          </option>
-          <option value="productName">
-            {t("fieldEditor.types.productName")}
-          </option>
-          <option value="companyName">
-            {t("fieldEditor.types.companyName")}
-          </option>
-          <option value="number">{t("fieldEditor.types.number")}</option>
-          <option value="email">{t("fieldEditor.types.email")}</option>
-          <option value="string">{t("fieldEditor.types.string")}</option>
-          <option value="choice">{t("fieldEditor.types.choice")}</option>
-          <option value="phoneNumber">
-            {t("fieldEditor.types.phoneNumber")}
-          </option>
-          <option value="date">{t("fieldEditor.types.date")}</option>
-          <option value="pattern">{t("fieldEditor.types.pattern")}</option>
-          <option value="firstName">{t("fieldEditor.types.firstName")}</option>
-          <option value="lastName">{t("fieldEditor.types.lastName")}</option>
-          <option value="city">{t("fieldEditor.types.city")}</option>
-          <option value="country">{t("fieldEditor.types.country")}</option>
-          <option value="url">{t("fieldEditor.types.url")}</option>
-          <option value="ipv4">{t("fieldEditor.types.ipv4")}</option>
-          <option value="uuid">{t("fieldEditor.types.uuid")}</option>
-          <option value="boolean">{t("fieldEditor.types.boolean")}</option>
+          {CUSTOM_FIELD_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {t(`fieldEditor.types.${type}`)}
+            </option>
+          ))}
         </select>
       </div>
 
