@@ -2,6 +2,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { exportCsv, exportJson } from "./exportData";
 
 function mockDownload() {
+  vi.useFakeTimers();
+
   const link = {
     href: "",
     download: "",
@@ -34,6 +36,8 @@ function mockDownload() {
 }
 
 afterEach(() => {
+  vi.runOnlyPendingTimers();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -48,6 +52,12 @@ it("exports valid JSON and triggers a download", async () => {
 
   expect(link.download).toBe("data-forge.json");
   expect(link.click).toHaveBeenCalledTimes(1);
+  expect(revokeUrl).not.toHaveBeenCalled();
+
+  vi.advanceTimersByTime(999);
+  expect(revokeUrl).not.toHaveBeenCalled();
+
+  vi.advanceTimersByTime(1);
   expect(revokeUrl).toHaveBeenCalledWith("blob:test");
 });
 

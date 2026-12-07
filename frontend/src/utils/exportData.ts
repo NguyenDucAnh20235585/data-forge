@@ -1,5 +1,18 @@
 import type { GeneratedRecord } from "../types/generator";
 
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
 export function exportJson(records: GeneratedRecord[]): void {
   if (records.length === 0) return;
 
@@ -9,14 +22,7 @@ export function exportJson(records: GeneratedRecord[]): void {
     type: "application/json;charset=utf-8",
   });
 
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "data-forge.json";
-  link.click();
-
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, "data-forge.json");
 }
 
 export function exportCsv(records: GeneratedRecord[]): void {
@@ -51,12 +57,5 @@ export function exportCsv(records: GeneratedRecord[]): void {
     type: "text/csv;charset=utf-8",
   });
 
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "data-forge.csv";
-  link.click();
-
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, "data-forge.csv");
 }
