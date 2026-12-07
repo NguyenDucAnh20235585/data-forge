@@ -6,6 +6,7 @@ import { generatePattern } from './pattern-generator';
 import { ensureResponseSize } from './response-size';
 import { generateEplSeason } from './epl-generator';
 import { PRODUCT_CATALOG } from './product-catalog';
+import type { CustomFieldType } from './field-types';
 import type { CustomFieldDto } from './dto/generate-custom.dto';
 
 import {
@@ -28,6 +29,72 @@ import {
 type GenerationLimits = {
   maxRecords: number;
   maxCells: number;
+};
+
+type FieldGenerator = (
+  field: CustomFieldDto,
+  faker: ReturnType<typeof getFaker>,
+  locale: DataLocale,
+) => string | number | boolean;
+
+const FIELD_GENERATORS: Record<CustomFieldType, FieldGenerator> = {
+  firstName: (_field, faker) => faker.person.firstName(),
+  lastName: (_field, faker) => faker.person.lastName(),
+  city: (_field, faker) => faker.location.city(),
+  country: (_field, faker) => faker.location.country(),
+  url: (_field, faker) => faker.internet.url(),
+  ipv4: (_field, faker) => faker.internet.ipv4(),
+  uuid: (_field, faker) => faker.string.uuid(),
+  boolean: (_field, faker) => faker.datatype.boolean(),
+  companyName: (_field, faker) => faker.company.name(),
+  email: (_field, faker) => faker.internet.exampleEmail(),
+  phoneNumber: (_field, faker) => faker.phone.number(),
+
+  personName: (_field, _faker, locale) => generatePersonName(locale).fullName,
+
+  productName: (_field, faker, locale) =>
+    faker.helpers.arrayElement(PRODUCT_CATALOG).name[locale],
+
+  number: (field, faker) =>
+    faker.number.int({
+      min: field.min ?? 1,
+      max: field.max ?? 100,
+    }),
+
+  string: (field, faker) =>
+    faker.string.alphanumeric({
+      length: field.length ?? 8,
+    }),
+
+  choice: (field, faker) => {
+    if (!field.options) {
+      throw new BadRequestException('Invalid choice options.');
+    }
+
+    return faker.helpers.arrayElement(field.options);
+  },
+
+  date: (field, faker) => {
+    if (!field.startDate || !field.endDate) {
+      throw new BadRequestException('Invalid date range.');
+    }
+
+    return faker.date
+      .between({
+        from: field.startDate,
+        to: new Date(Date.parse(field.endDate) + 86_399_999),
+      })
+      .toISOString()
+      .slice(0, 10);
+  },
+
+  pattern: (field) => {
+    if (!field.pattern) {
+      throw new BadRequestException('Invalid pattern.');
+    }
+
+    return generatePattern(field.pattern);
+  },
 };
 
 @Injectable()
@@ -175,66 +242,7 @@ export class GeneratorService {
     >;
 
     for (const field of fields) {
-      if (field.type === 'personName') {
-        record[field.name] = generatePersonName(locale).fullName;
-      } else if (field.type === 'firstName') {
-        record[field.name] = faker.person.firstName();
-      } else if (field.type === 'lastName') {
-        record[field.name] = faker.person.lastName();
-      } else if (field.type === 'city') {
-        record[field.name] = faker.location.city();
-      } else if (field.type === 'country') {
-        record[field.name] = faker.location.country();
-      } else if (field.type === 'url') {
-        record[field.name] = faker.internet.url();
-      } else if (field.type === 'ipv4') {
-        record[field.name] = faker.internet.ipv4();
-      } else if (field.type === 'uuid') {
-        record[field.name] = faker.string.uuid();
-      } else if (field.type === 'boolean') {
-        record[field.name] = faker.datatype.boolean();
-      } else if (field.type === 'productName') {
-        record[field.name] =
-          faker.helpers.arrayElement(PRODUCT_CATALOG).name[locale];
-      } else if (field.type === 'companyName') {
-        record[field.name] = faker.company.name();
-      } else if (field.type === 'number') {
-        record[field.name] = faker.number.int({
-          min: field.min ?? 1,
-          max: field.max ?? 100,
-        });
-      } else if (field.type === 'email') {
-        record[field.name] = faker.internet.exampleEmail();
-      } else if (field.type === 'string') {
-        record[field.name] = faker.string.alphanumeric({
-          length: field.length ?? 8,
-        });
-      } else if (field.type === 'choice') {
-        if (!field.options) {
-          throw new BadRequestException('Invalid choice options.');
-        }
-        record[field.name] = faker.helpers.arrayElement(field.options);
-      } else if (field.type === 'phoneNumber') {
-        record[field.name] = faker.phone.number();
-      } else if (field.type === 'date') {
-        if (!field.startDate || !field.endDate) {
-          throw new BadRequestException('Invalid date range.');
-        }
-
-        record[field.name] = faker.date
-          .between({
-            from: field.startDate,
-
-            to: new Date(Date.parse(field.endDate) + 86_399_999),
-          })
-          .toISOString()
-          .slice(0, 10);
-      } else if (field.type === 'pattern') {
-        if (!field.pattern) {
-          throw new BadRequestException('Invalid pattern.');
-        }
-        record[field.name] = generatePattern(field.pattern);
-      }
+      record[field.name] = FIELD_GENERATORS[field.type](field, faker, locale);
     }
 
     return record;
