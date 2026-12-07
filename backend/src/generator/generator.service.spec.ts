@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { GeneratorService } from './generator.service';
 import { GeneratePreset } from './dto/generate-data.dto';
 
-jest.mock('@faker-js/faker', () => {
+jest.mock('@faker-js/faker/locale/en', () => {
   const fakerMock = {
     string: {
       alphanumeric: () => 'SAMPLE',
@@ -26,12 +26,21 @@ jest.mock('@faker-js/faker', () => {
   };
 
   return {
-    fakerEN: fakerMock,
-    fakerVI: fakerMock,
-    fakerJA: fakerMock,
     faker: fakerMock,
   };
 });
+
+jest.mock('@faker-js/faker/locale/vi', () =>
+  jest.requireMock<typeof import('@faker-js/faker/locale/en')>(
+    '@faker-js/faker/locale/en',
+  ),
+);
+
+jest.mock('@faker-js/faker/locale/ja', () =>
+  jest.requireMock<typeof import('@faker-js/faker/locale/en')>(
+    '@faker-js/faker/locale/en',
+  ),
+);
 
 describe('GeneratorService', () => {
   let service: GeneratorService;

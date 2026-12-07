@@ -1,4 +1,4 @@
-import { faker } from '@faker-js/faker';
+import { faker } from '@faker-js/faker/locale/en';
 import { BadRequestException } from '@nestjs/common';
 
 export function generatePattern(pattern: string): string {

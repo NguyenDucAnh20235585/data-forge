@@ -1,4 +1,6 @@
-import { fakerEN, fakerVI, fakerJA } from '@faker-js/faker';
+import { faker as fakerEN } from '@faker-js/faker/locale/en';
+import { faker as fakerVI } from '@faker-js/faker/locale/vi';
+import { faker as fakerJA } from '@faker-js/faker/locale/ja';
 
 const fakerByLocale = {
   en: fakerEN,
