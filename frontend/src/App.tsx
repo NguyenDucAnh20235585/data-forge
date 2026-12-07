@@ -52,6 +52,7 @@ function App() {
   );
   const [previewVersion, setPreviewVersion] = useState(0);
   const [generatedConfig, setGeneratedConfig] = useState<string | null>(null);
+  const [exportFilename, setExportFilename] = useState("data-forge");
   const [loading, setLoading] = useState(false);
   const [streamProgress, setStreamProgress] = useState<{
     completed: number;
@@ -162,11 +163,11 @@ function App() {
     generatedConfig !== currentConfig;
 
   const handleExportJson = () => {
-    exportJson(records);
+    exportJson(records, exportFilename);
   };
 
   const handleExportCsv = () => {
-    exportCsv(records);
+    exportCsv(records, exportFilename);
   };
 
   const handleGenerate = async () => {
@@ -280,6 +281,12 @@ function App() {
       setEplRecap(nextRecap);
       setPreviewVersion((version) => version + 1);
       setGeneratedConfig(currentConfig);
+
+      const datasetName = mode === "custom" ? "custom" : preset;
+      const date = new Date().toISOString().slice(0, 10);
+
+      setExportFilename(`data-forge-${datasetName}-${date}`);
+
       setProgressPhase("complete");
     } catch (error) {
       if (!controller.signal.aborted) {
