@@ -13,7 +13,10 @@ function downloadBlob(blob: Blob, filename: string): void {
   }, 1000);
 }
 
-export function exportJson(records: GeneratedRecord[]): void {
+export function exportJson(
+  records: GeneratedRecord[],
+  filename = "data-forge",
+): void {
   if (records.length === 0) return;
 
   const json = JSON.stringify(records, null, 2);
@@ -22,10 +25,13 @@ export function exportJson(records: GeneratedRecord[]): void {
     type: "application/json;charset=utf-8",
   });
 
-  downloadBlob(blob, "data-forge.json");
+  downloadBlob(blob, `${filename}.json`);
 }
 
-export function exportCsv(records: GeneratedRecord[]): void {
+export function exportCsv(
+  records: GeneratedRecord[],
+  filename = "data-forge",
+): void {
   if (records.length === 0) return;
 
   const headers = Object.keys(records[0]);
@@ -57,5 +63,5 @@ export function exportCsv(records: GeneratedRecord[]): void {
     type: "text/csv;charset=utf-8",
   });
 
-  downloadBlob(blob, "data-forge.csv");
+  downloadBlob(blob, `${filename}.csv`);
 }

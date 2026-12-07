@@ -89,3 +89,14 @@ it("does not download empty datasets", () => {
   expect(createUrl).not.toHaveBeenCalled();
   expect(link.click).not.toHaveBeenCalled();
 });
+
+it("supports custom download filenames", () => {
+  const { link } = mockDownload();
+  const records = [{ score: 7 }];
+
+  exportJson(records, "data-forge-users-2026-12-07");
+  expect(link.download).toBe("data-forge-users-2026-12-07.json");
+
+  exportCsv(records, "data-forge-users-2026-12-07");
+  expect(link.download).toBe("data-forge-users-2026-12-07.csv");
+});
