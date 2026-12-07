@@ -203,6 +203,7 @@ export default function CustomFieldRow({
               <span className="shrink-0 xl:w-12">{t("fieldEditor.start")}</span>
               <input
                 type="date"
+                max="9999-12-31"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
                 className={`${baseInputClass} tabular-nums px-2 ${
@@ -221,6 +222,7 @@ export default function CustomFieldRow({
               <span className="shrink-0 xl:w-12">{t("fieldEditor.end")}</span>
               <input
                 type="date"
+                max="9999-12-31"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
                 className={`${baseInputClass} tabular-nums px-2 ${
