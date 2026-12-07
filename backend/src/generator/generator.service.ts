@@ -6,7 +6,7 @@ import { generatePattern } from './pattern-generator';
 import { ensureResponseSize } from './response-size';
 import { generateEplSeason } from './epl-generator';
 import { PRODUCT_CATALOG } from './product-catalog';
-import type { CustomFieldType } from './field-types';
+import type { CustomFieldDto } from './dto/generate-custom.dto';
 
 import {
   MAX_QUICK_RECORDS,
@@ -24,18 +24,6 @@ import {
   validateDateRanges,
   validatePatterns,
 } from './custom-validator';
-
-type CustomField = {
-  name: string;
-  type: CustomFieldType;
-  min?: number;
-  max?: number;
-  length?: number;
-  options?: string[];
-  startDate?: string;
-  endDate?: string;
-  pattern?: string;
-};
 
 type GenerationLimits = {
   maxRecords: number;
@@ -89,7 +77,7 @@ export class GeneratorService {
 
   generateCustom(
     count: number,
-    fields: CustomField[],
+    fields: CustomFieldDto[],
     locale: DataLocale = 'en',
   ) {
     const faker = this.prepareCustomGeneration(count, fields, locale, {
@@ -118,7 +106,7 @@ export class GeneratorService {
 
   private prepareCustomGeneration(
     count: number,
-    fields: CustomField[],
+    fields: CustomFieldDto[],
     locale: DataLocale,
     limits: GenerationLimits,
   ): ReturnType<typeof getFaker> {
@@ -145,7 +133,7 @@ export class GeneratorService {
 
   *generateCustomBatches(
     count: number,
-    fields: CustomField[],
+    fields: CustomFieldDto[],
     locale: DataLocale = 'en',
   ): Generator<Record<string, string | number | boolean>[]> {
     const faker = this.prepareCustomGeneration(count, fields, locale, {
@@ -158,7 +146,7 @@ export class GeneratorService {
 
   private *createCustomBatches(
     count: number,
-    fields: CustomField[],
+    fields: CustomFieldDto[],
     faker: ReturnType<typeof getFaker>,
     locale: DataLocale,
     batchSize = 50,
@@ -177,7 +165,7 @@ export class GeneratorService {
   }
 
   private createCustomRecord(
-    fields: CustomField[],
+    fields: CustomFieldDto[],
     faker: ReturnType<typeof getFaker>,
     locale: DataLocale,
   ): Record<string, string | number | boolean> {
