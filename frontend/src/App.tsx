@@ -393,7 +393,14 @@ function App() {
       </header>
 
       <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="flex flex-col gap-4 rounded-xl border border-outline bg-surface p-4 sm:p-6 shadow-[0_6px_24px_rgba(26,26,26,0.07)]">
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleGenerate();
+          }}
+          className="flex flex-col gap-4 rounded-xl border border-outline bg-surface p-4 sm:p-6 shadow-[0_6px_24px_rgba(26,26,26,0.07)]"
+        >
           <div>
             <h2 className="text-xl font-semibold text-ink">
               {t("configureDataset")}
@@ -554,8 +561,7 @@ function App() {
             )}
 
             <button
-              type="button"
-              onClick={handleGenerate}
+              type="submit"
               aria-busy={loading}
               disabled={loading || isCountInvalid || isCellLimitExceeded}
               className="
@@ -617,7 +623,7 @@ sm:ml-auto sm:w-44
               </div>
             )}
           </div>
-        </div>
+        </form>
 
         {error && (
           <p
