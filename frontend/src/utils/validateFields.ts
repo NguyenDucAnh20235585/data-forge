@@ -90,6 +90,8 @@ export function validateAllFields(
       addError(index, "name", "validation.emptyName");
     } else if ([...field.name.trim()].length > 64) {
       addError(index, "name", "validation.nameTooLong");
+    } else if (/^\d+$/.test(name)) {
+      addError(index, "name", "validation.numericName");
     } else if ((nameCounts.get(name) ?? 0) > 1) {
       addError(index, "name", "validation.duplicateName");
     }

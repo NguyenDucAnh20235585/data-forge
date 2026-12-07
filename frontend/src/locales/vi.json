@@ -142,6 +142,7 @@
     "invalidChoice": "Trường \"{{name}}\": Cần ít nhất một lựa chọn không rỗng và không được có lựa chọn bỏ trống.",
     "invalidDate": "Trường \"{{name}}\": Cần nhập cả hai ngày. Ngày bắt đầu không được sau ngày kết thúc.",
     "invalidPattern": "Mẫu không hợp lệ. Xem phần Mẫu định dạng.",
+    "numericName": "Tên trường không được chỉ chứa chữ số.",
 
     "choiceLimit": "Trường \"{{name}}\": Tối đa 20 lựa chọn, mỗi lựa chọn không vượt quá 100 ký tự.",
     "choiceRequired": "Vui lòng nhập ít nhất một lựa chọn.",

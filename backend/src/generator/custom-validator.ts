@@ -3,6 +3,10 @@ import { BadRequestException } from '@nestjs/common';
 export function validateFieldNames(fields: { name: string }[]): void {
   const names = fields.map((field) => field.name.trim().toLowerCase());
 
+  if (names.some((name) => /^\d+$/.test(name))) {
+    throw new BadRequestException('Field names must not contain only digits.');
+  }
+
   if (new Set(names).size !== names.length) {
     throw new BadRequestException('Field names must be unique.');
   }

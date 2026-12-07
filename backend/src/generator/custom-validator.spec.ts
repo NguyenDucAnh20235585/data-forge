@@ -106,3 +106,13 @@ describe('validatePatterns', () => {
     );
   });
 });
+
+it('rejects numeric-only field names', () => {
+  expect(() => validateFieldNames([{ name: '2024' }])).toThrow(
+    'Field names must not contain only digits.',
+  );
+});
+
+it('allows field names containing letters and digits', () => {
+  expect(() => validateFieldNames([{ name: 'player1' }])).not.toThrow();
+});

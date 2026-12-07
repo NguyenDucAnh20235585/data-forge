@@ -87,3 +87,15 @@ it.each(invalidCases)("rejects %j with %s", (field, key) => {
     },
   ]);
 });
+
+it("rejects numeric-only field names", () => {
+  expect(validateAllFields([{ name: "2024", type: "number" }])).toContainEqual({
+    fieldIndex: 0,
+    target: "name",
+    messageKey: "validation.numericName",
+  });
+});
+
+it("allows field names containing letters and digits", () => {
+  expect(validateAllFields([{ name: "player1", type: "number" }])).toEqual([]);
+});
