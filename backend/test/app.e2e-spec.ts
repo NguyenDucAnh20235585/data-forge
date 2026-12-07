@@ -24,7 +24,7 @@ describe('Generator API (e2e)', () => {
         preset: 'users',
         locale: 'en',
       })
-      .expect(201);
+      .expect(200);
 
     expect(response.body).toHaveLength(3);
   });

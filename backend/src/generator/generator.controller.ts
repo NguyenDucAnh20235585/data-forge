@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Get,
@@ -13,21 +12,19 @@ import { GeneratorService } from './generator.service';
 import { GenerateDataDto } from './dto/generate-data.dto';
 import { GenerateCustomDto } from './dto/generate-custom.dto';
 import { writeNdjson } from './write-ndjson';
+import { EplSeasonQueryDto } from './dto/epl-season-query.dto';
 
 @Controller('generate')
 export class GeneratorController {
   constructor(private readonly generatorService: GeneratorService) {}
 
   @Get('epl/season')
-  getEplSeason(@Query('locale') locale = 'en') {
-    if (locale !== 'en' && locale !== 'vi' && locale !== 'ja') {
-      throw new BadRequestException('Unsupported locale.');
-    }
-
-    return this.generatorService.getEplSeason(locale);
+  getEplSeason(@Query() query: EplSeasonQueryDto) {
+    return this.generatorService.getEplSeason(query.locale ?? 'en');
   }
 
   @Post()
+  @HttpCode(200)
   generate(@Body() body: GenerateDataDto) {
     return this.generatorService.generate(
       body.count,
@@ -37,6 +34,7 @@ export class GeneratorController {
   }
 
   @Post('custom')
+  @HttpCode(200)
   generateCustom(@Body() body: GenerateCustomDto) {
     return this.generatorService.generateCustom(
       body.count,
