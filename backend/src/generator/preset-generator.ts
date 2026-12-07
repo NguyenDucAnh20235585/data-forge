@@ -247,7 +247,7 @@ export function generatePreset(
 
       default: {
         const exhaustiveCheck: never = preset;
-        throw new Error(`Unhandled preset: ${exhaustiveCheck}`);
+        throw new Error(`Unhandled preset: ${String(exhaustiveCheck)}`);
       }
     }
   });
