@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { readStorage, writeStorage } from "../utils/storage";
+import { baseInputClass } from "../utils/inputClasses";
 
 function SettingsMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -115,7 +116,7 @@ function SettingsMenu() {
                 writeStorage("data-forge-language", language);
                 void i18n.changeLanguage(language);
               }}
-              className="h-10 w-32 rounded-md border border-control-outline bg-surface px-3 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+              className={`${baseInputClass} h-10 w-32 border-control-outline px-3`}
             >
               <option value="en">English</option>
               <option value="vi">Tiếng Việt</option>

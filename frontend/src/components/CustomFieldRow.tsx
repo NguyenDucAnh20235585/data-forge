@@ -3,6 +3,7 @@ import type { FieldValidationError } from "../utils/validateFields";
 import { useTranslation } from "react-i18next";
 import type { CustomField } from "../types/generator";
 import { CUSTOM_FIELD_TYPES } from "../types/generator";
+import { baseInputClass } from "../utils/inputClasses";
 
 type CustomFieldRowProps = {
   field: CustomField;
@@ -50,9 +51,7 @@ export default function CustomFieldRow({
     "pattern",
   ].includes(field.type);
 
-  const baseInputClass =
-    "h-10 w-full min-w-0 rounded-md border bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20";
-
+  const rowInputClass = `${baseInputClass} h-10 w-full min-w-0 px-3 transition-colors`;
   const normalBorder = "border-control-outline";
   const errorBorder = "border-red-500";
 
@@ -71,7 +70,7 @@ export default function CustomFieldRow({
           aria-label={t("fieldEditor.fieldName")}
           aria-invalid={hasNameError}
           aria-describedby={hasNameError ? nameErrorId : undefined}
-          className={`${baseInputClass} ${hasNameError ? errorBorder : normalBorder}`}
+          className={`${rowInputClass} ${hasNameError ? errorBorder : normalBorder}`}
           value={field.name}
           onChange={(event) => onNameChange(event.target.value)}
         />
@@ -80,7 +79,7 @@ export default function CustomFieldRow({
       <div className="min-w-0">
         <select
           aria-label={t("fieldEditor.fieldType")}
-          className={`${baseInputClass} ${normalBorder}`}
+          className={`${rowInputClass} ${normalBorder}`}
           value={field.type}
           onChange={(event) =>
             onTypeChange(event.target.value as CustomField["type"])
@@ -110,9 +109,7 @@ export default function CustomFieldRow({
                 placeholder="1"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`h-10 w-full min-w-0 rounded-md border bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${rowInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.min ?? ""}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -130,9 +127,7 @@ export default function CustomFieldRow({
                 placeholder="100"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`h-10 w-full min-w-0 rounded-md border bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${rowInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.max ?? ""}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -158,9 +153,7 @@ export default function CustomFieldRow({
                 placeholder="8"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`h-10 w-24 rounded-md border bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${baseInputClass} h-10 w-24 px-3 transition-colors ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.length ?? ""}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -184,7 +177,7 @@ export default function CustomFieldRow({
                 placeholder={t("fieldEditor.choicePlaceholder")}
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`${baseInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
+                className={`${rowInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
                 value={(field.options ?? []).join(",")}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -206,9 +199,7 @@ export default function CustomFieldRow({
                 max="9999-12-31"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`${baseInputClass} tabular-nums px-2 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${baseInputClass} h-10 w-full min-w-0 tabular-nums px-2 transition-colors ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.startDate ?? ""}
                 onChange={(event) => {
                   onConfigChange({
@@ -225,9 +216,7 @@ export default function CustomFieldRow({
                 max="9999-12-31"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`${baseInputClass} tabular-nums px-2 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${baseInputClass} h-10 w-full min-w-0 tabular-nums px-2 transition-colors ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.endDate ?? ""}
                 onChange={(event) => {
                   onConfigChange({
@@ -247,9 +236,7 @@ export default function CustomFieldRow({
               aria-label={t("fieldEditor.types.pattern")}
               aria-invalid={hasConfigError}
               aria-describedby={hasConfigError ? configErrorId : undefined}
-              className={`${baseInputClass} ${
-                hasConfigError ? errorBorder : normalBorder
-              }`}
+              className={`${rowInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
               value={field.pattern ?? ""}
               onChange={(event) => {
                 onConfigChange({
@@ -260,9 +247,7 @@ export default function CustomFieldRow({
           </div>
         )}
 
-        {!["number", "string", "choice", "date", "pattern"].includes(
-          field.type,
-        ) && <div className="h-10" />}
+        {!needsConfig && <div className="h-10" />}
       </div>
 
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center justify-center">

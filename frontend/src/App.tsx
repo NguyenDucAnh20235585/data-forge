@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { scrollToElement } from "./utils/scrollToElement";
+import { baseInputClass } from "./utils/inputClasses";
+import OutlineButton from "./components/OutlineButton";
 
 import {
   MAX_QUICK_RECORDS,
@@ -149,12 +152,7 @@ function App() {
     input.focus({ preventScroll: true });
     input.select();
 
-    row.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-      block: "nearest",
-    });
+    scrollToElement(row, "nearest");
   }, [fields.length]);
 
   const isPreviewStale =
@@ -200,13 +198,7 @@ function App() {
 
           input?.focus({ preventScroll: true });
 
-          row?.scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-              .matches
-              ? "auto"
-              : "smooth",
-            block: "start",
-          });
+          scrollToElement(row);
         });
 
         return;
@@ -337,13 +329,7 @@ function App() {
     }
     if (progressPhase === "complete") {
       const frame = requestAnimationFrame(() => {
-        previewRef.current?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "auto"
-            : "smooth",
-          block: "start",
-        });
+        scrollToElement(previewRef.current);
       });
 
       const timer = window.setTimeout(() => {
@@ -468,7 +454,7 @@ function App() {
                       setCount(20);
                     }
                   }}
-                  className="w-56 rounded-md border border-control-outline bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
+                  className={`${baseInputClass} w-56 border-control-outline px-3 py-2.5 transition-colors`}
                 >
                   <option value="users">
                     {t("configuration.presets.users")}
@@ -513,7 +499,7 @@ function App() {
                   const value = event.target.value;
                   setCount(value === "" ? "" : Number(value));
                 }}
-                className="w-32 rounded-md border border-control-outline bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
+                className={`${baseInputClass} w-32 border-control-outline px-3 py-2.5 transition-colors`}
               />
             </div>
           </div>
@@ -530,14 +516,13 @@ function App() {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {mode === "custom" && (
-              <button
-                type="button"
+              <OutlineButton
                 onClick={handleAddField}
                 disabled={hasReachedFieldLimit}
-                className="rounded-md border border-control-outline bg-surface inline-flex h-11 items-center justify-center px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-soft w-full whitespace-nowrap sm:w-auto disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full whitespace-nowrap sm:w-auto"
               >
                 {t("configuration.addField")}
-              </button>
+              </OutlineButton>
             )}
 
             {loading && (
@@ -670,18 +655,19 @@ sm:ml-auto sm:w-44
 
             {records.length > 0 && (
               <div className="flex w-full gap-2 sm:w-auto">
-                <button
+                <OutlineButton
                   onClick={handleExportJson}
-                  className="rounded-md border border-control-outline bg-surface inline-flex h-11 items-center justify-center px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-soft flex-1 whitespace-nowrap sm:flex-none"
+                  className="flex-1 whitespace-nowrap sm:flex-none"
                 >
                   {t("preview.exportJson")}
-                </button>
-                <button
+                </OutlineButton>
+
+                <OutlineButton
                   onClick={handleExportCsv}
-                  className="rounded-md border border-control-outline bg-surface inline-flex h-11 items-center justify-center px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-soft flex-1 whitespace-nowrap sm:flex-none"
+                  className="flex-1 whitespace-nowrap sm:flex-none"
                 >
                   {t("preview.exportCsv")}
-                </button>
+                </OutlineButton>
               </div>
             )}
           </div>
