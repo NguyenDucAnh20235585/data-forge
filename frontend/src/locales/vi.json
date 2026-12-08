@@ -3,7 +3,6 @@
     "title": "Cài đặt",
     "language": "Ngôn ngữ",
     "darkMode": "Chế độ tối",
-    "off": "Tắt",
     "open": "Mở cài đặt",
     "close": "Đóng cài đặt"
   },
@@ -62,7 +61,6 @@
     "relegated": "Các đội xuống hạng",
     "relegationBattle": "Cuộc đua trụ hạng",
     "relegationGap_other": "{{survivor}} trụ hạng thành công, hơn {{relegated}} {{count}} điểm.",
-    "relegationTie": "{{survivor}} và {{relegated}} cùng có {{points}} điểm. {{survivor}} xếp thứ 17 nhờ tiêu chí phụ.",
     "styles": {
       "attacking": "Tấn công tổng lực",
       "defensive": "Phòng ngự chặt",

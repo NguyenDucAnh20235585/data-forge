@@ -3,7 +3,6 @@
     "title": "設定",
     "language": "言語",
     "darkMode": "ダークモード",
-    "off": "オフ",
     "open": "設定を開く",
     "close": "設定を閉じる"
   },
@@ -62,7 +61,6 @@
     "relegated": "降格クラブ",
     "relegationBattle": "残留争い",
     "relegationGap_other": "{{survivor}}は{{relegated}}に{{count}}ポイント差をつけて残留。",
-    "relegationTie": "{{survivor}}と{{relegated}}は{{points}}ポイントで並び、順位決定基準により{{survivor}}が17位。",
     "styles": {
       "attacking": "攻撃重視",
       "defensive": "守備重視",

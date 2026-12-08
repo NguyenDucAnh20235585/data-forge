@@ -3,7 +3,6 @@
     "title": "Settings",
     "language": "Language",
     "darkMode": "Dark Mode",
-    "off": "Off",
     "open": "Open settings",
     "close": "Close settings"
   },
@@ -63,7 +62,6 @@
     "relegationBattle": "Relegation Battle",
     "relegationGap_one": "{{survivor}} survived, finishing {{count}} point ahead of {{relegated}}.",
     "relegationGap_other": "{{survivor}} survived, finishing {{count}} points ahead of {{relegated}}.",
-    "relegationTie": "{{survivor}} and {{relegated}} finished level on {{points}} points. {{survivor}} ranked 17th on tiebreakers.",
     "styles": {
       "attacking": "Attacking",
       "defensive": "Defensive",

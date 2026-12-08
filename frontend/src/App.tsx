@@ -572,12 +572,11 @@ sm:ml-auto sm:w-44
   duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
   hover:bg-action-primary-hover 
   shadow-[0_4px_0_#8F7BC4]
-  active:translate-y-[3px]
-  active:shadow-[0_1px_0_#8F7BC4]
-  active:duration-100
+  enabled:active:translate-y-[3px]
+  enabled:active:shadow-[0_1px_0_#8F7BC4]
+  enabled:active:duration-100
   focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
   disabled:cursor-not-allowed disabled:opacity-50
-  disabled:active:scale-100
   disabled:aria-busy:opacity-100
 "
             >
@@ -648,8 +647,6 @@ sm:ml-auto sm:w-44
             <p role="status" className="mb-4 text-sm text-ink">
               {t("errors.partialGeneration", {
                 count: incompleteRecords.length,
-                defaultValue:
-                  "{{count}} records received. Incomplete dataset — export unavailable.",
               })}
             </p>
 
