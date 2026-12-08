@@ -26,6 +26,7 @@ async function bootstrap() {
 
   app.enableCors({
     origin: allowedOrigins,
+    exposedHeaders: ['Retry-After'],
   });
 
   await app.listen(process.env.PORT ?? 3000);
