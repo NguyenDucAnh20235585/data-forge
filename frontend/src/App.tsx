@@ -488,8 +488,14 @@ function App() {
 
               <input
                 id="count"
-                aria-invalid={isCountInvalid}
-                aria-describedby={isCountInvalid ? "count-error" : undefined}
+                aria-invalid={isCountInvalid || isCellLimitExceeded}
+                aria-describedby={
+                  isCountInvalid
+                    ? "count-error"
+                    : isCellLimitExceeded
+                      ? "cell-limit-error"
+                      : undefined
+                }
                 type="number"
                 min="1"
                 max={maxRecords}
@@ -542,6 +548,19 @@ function App() {
                 className="min-w-0 text-sm text-red-600 dark:text-red-400"
               >
                 {t("validation.recordCountRange", { max: maxRecords })}
+              </p>
+            )}
+
+            {isCellLimitExceeded && (
+              <p
+                id="cell-limit-error"
+                role="alert"
+                className="min-w-0 text-sm text-red-600 dark:text-red-400"
+              >
+                {t("validation.cellLimitExceeded", {
+                  max: MAX_CUSTOM_CELLS,
+                  total: totalCells,
+                })}
               </p>
             )}
 

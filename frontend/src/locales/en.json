@@ -142,6 +142,7 @@
     "invalidDate": "Field \"{{name}}\": Both dates are required. Start Date cannot be after End Date.",
     "invalidPattern": "Invalid pattern. See Quick templates.",
     "numericName": "Field name must not contain only digits.",
+    "cellLimitExceeded": "The dataset contains {{total}} cells. The maximum is {{max}}. Reduce the number of records or fields.",
 
     "choiceLimit": "Field \"{{name}}\": Maximum 20 options, each up to 100 characters.",
     "choiceRequired": "Please enter at least one option.",
