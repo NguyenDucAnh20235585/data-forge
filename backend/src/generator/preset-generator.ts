@@ -28,13 +28,48 @@ function getCareerRank(total: number): string {
 }
 
 const API_ROUTES = [
-  { method: 'GET', endpoint: '/api/users', successStatus: 200 },
-  { method: 'GET', endpoint: '/api/products', successStatus: 200 },
-  { method: 'GET', endpoint: '/api/orders', successStatus: 200 },
-  { method: 'GET', endpoint: '/api/health', successStatus: 200 },
-  { method: 'POST', endpoint: '/api/orders', successStatus: 201 },
-  { method: 'POST', endpoint: '/api/auth/login', successStatus: 200 },
-  { method: 'PATCH', endpoint: '/api/users/me', successStatus: 200 },
+  {
+    method: 'GET',
+    endpoint: '/api/users',
+    successStatus: 200,
+    errorStatuses: [401, 403, 429, 500],
+  },
+  {
+    method: 'GET',
+    endpoint: '/api/products',
+    successStatus: 200,
+    errorStatuses: [429, 500],
+  },
+  {
+    method: 'GET',
+    endpoint: '/api/orders',
+    successStatus: 200,
+    errorStatuses: [401, 403, 429, 500],
+  },
+  {
+    method: 'GET',
+    endpoint: '/api/health',
+    successStatus: 200,
+    errorStatuses: [503],
+  },
+  {
+    method: 'POST',
+    endpoint: '/api/orders',
+    successStatus: 201,
+    errorStatuses: [400, 401, 403, 409, 429, 500],
+  },
+  {
+    method: 'POST',
+    endpoint: '/api/auth/login',
+    successStatus: 200,
+    errorStatuses: [400, 401, 429, 500],
+  },
+  {
+    method: 'PATCH',
+    endpoint: '/api/users/me',
+    successStatus: 200,
+    errorStatuses: [400, 401, 403, 409, 429, 500],
+  },
 ];
 
 const EMPLOYEE_DEPARTMENTS = [
@@ -122,6 +157,11 @@ export function generatePreset(
   count: number,
   preset: GeneratePreset,
   locale: DataLocale = 'en',
+  timeline = {
+    total: count,
+    offset: 0,
+    now: Date.now(),
+  },
 ) {
   if (preset === GeneratePreset.EPL_TABLE) {
     return generateEplTable(locale);
@@ -129,7 +169,20 @@ export function generatePreset(
 
   const faker = getFaker(locale);
 
-  return Array.from({ length: count }, () => {
+  const recentDateAt = (days: number, index: number): string => {
+    const duration = days * 24 * 60 * 60 * 1000;
+    const start = timeline.now - duration;
+    const position = timeline.offset + index;
+
+    const min = start + Math.floor((duration * position) / timeline.total);
+
+    const max =
+      start + Math.floor((duration * (position + 1)) / timeline.total) - 1;
+
+    return new Date(faker.number.int({ min, max })).toISOString();
+  };
+
+  return Array.from({ length: count }, (_, index) => {
     switch (preset) {
       case GeneratePreset.PRODUCTS: {
         const product = faker.helpers.arrayElement(PRODUCT_CATALOG);
@@ -203,7 +256,7 @@ export function generatePreset(
           total: quantity * unitPrice,
           currency: CURRENCY_BY_LOCALE[locale],
           status,
-          createdAt: faker.date.recent({ days: 90 }).toISOString(),
+          createdAt: recentDateAt(90, index),
         };
       }
       case GeneratePreset.API_LOGS: {
@@ -217,7 +270,7 @@ export function generatePreset(
 
         const statusCode = isSuccess
           ? route.successStatus
-          : faker.helpers.arrayElement([400, 401, 403, 404, 429, 500]);
+          : faker.helpers.arrayElement(route.errorStatuses);
 
         const responseTimeMs = faker.number.int({
           min: statusCode >= 500 ? 500 : 20,
@@ -225,7 +278,7 @@ export function generatePreset(
         });
 
         return {
-          timestamp: faker.date.recent({ days: 7 }).toISOString(),
+          timestamp: recentDateAt(7, index),
           method: route.method,
           endpoint: route.endpoint,
           ipAddress: faker.internet.ipv4(),

@@ -135,10 +135,16 @@ export class GeneratorService {
       yield generatePreset(20, preset, locale);
       return;
     }
+    const now = Date.now();
+
     for (let start = 0; start < count; start += batchSize) {
       const size = Math.min(batchSize, count - start);
 
-      yield generatePreset(size, preset, locale);
+      yield generatePreset(size, preset, locale, {
+        total: count,
+        offset: start,
+        now,
+      });
     }
   }
 
