@@ -65,35 +65,6 @@ async function createApiError(response: Response) {
   );
 }
 
-export async function generateData(
-  mode: "quick" | "custom",
-  payload: GeneratePayload,
-  locale: DataLocale,
-): Promise<GeneratedRecord[]> {
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_URL is required in production.");
-  }
-
-  const endpoint =
-    mode === "quick"
-      ? `${API_BASE_URL}/generate`
-      : `${API_BASE_URL}/generate/custom`;
-
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ ...payload, locale }),
-  });
-
-  if (!response.ok) {
-    throw await createApiError(response);
-  }
-
-  return response.json();
-}
-
 export async function generateDataStream(
   mode: "quick" | "custom",
   payload: GeneratePayload,

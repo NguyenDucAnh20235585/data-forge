@@ -169,9 +169,3 @@ export function validateAllFields(
 
   return errors;
 }
-
-export function validateFields(
-  fields: CustomField[],
-): FieldValidationError | null {
-  return validateAllFields(fields)[0] ?? null;
-}
