@@ -127,6 +127,26 @@ describe('Generator API (e2e)', () => {
     });
   });
 
+  it.each(['2024-01', '2024-02-30', '20240-01-01', '2024-01-02T12:00:00Z'])(
+    'rejects invalid date format or value: %s',
+    async (date) => {
+      await request(app.getHttpServer())
+        .post('/generate/custom/stream')
+        .send({
+          count: 1,
+          fields: [
+            {
+              name: 'createdAt',
+              type: 'date',
+              startDate: date,
+              endDate: '2024-12-31',
+            },
+          ],
+        })
+        .expect(400);
+    },
+  );
+
   afterEach(async () => {
     await app.close();
   });
