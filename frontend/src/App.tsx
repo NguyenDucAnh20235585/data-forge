@@ -36,6 +36,9 @@ import { exportJson, exportCsv } from "./utils/exportData";
 
 type ProgressPhase = "idle" | "generating" | "complete" | "fading";
 
+const EPL_REQUEST_TIMEOUT_MS = 30_000;
+const STREAM_REQUEST_TIMEOUT_MS = 120_000;
+
 function App() {
   const { t, i18n } = useTranslation();
   const previewRef = useRef<HTMLElement>(null);
@@ -208,6 +211,17 @@ function App() {
     setLoading(true);
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    let timedOut = false;
+
+    const timeoutId = window.setTimeout(
+      () => {
+        if (controller.signal.aborted) return;
+
+        timedOut = true;
+        controller.abort();
+      },
+      isEplTable ? EPL_REQUEST_TIMEOUT_MS : STREAM_REQUEST_TIMEOUT_MS,
+    );
     setError("");
     setApiError(null);
     setStreamProgress(null);
@@ -281,7 +295,9 @@ function App() {
 
       setProgressPhase("complete");
     } catch (error) {
-      if (!controller.signal.aborted) {
+      if (timedOut) {
+        setError("errors.timeout");
+      } else if (!controller.signal.aborted) {
         console.error(error);
 
         if (error instanceof ApiError) {
@@ -314,6 +330,7 @@ function App() {
         setIncompleteRecords(lastPartial);
       }
     } finally {
+      window.clearTimeout(timeoutId);
       abortControllerRef.current = null;
       setLoading(false);
     }

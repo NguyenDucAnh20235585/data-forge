@@ -86,7 +86,8 @@
     "rateLimit": "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
     "serverError": "Máy chủ gặp lỗi. Vui lòng thử lại.",
     "networkError": "Không thể kết nối đến máy chủ.",
-    "retryAfter": "Thử lại sau"
+    "retryAfter": "Thử lại sau",
+    "timeout": "Yêu cầu đã hết thời gian chờ. Vui lòng thử lại."
   },
   "fieldEditor": {
     "fieldName": "Tên trường",

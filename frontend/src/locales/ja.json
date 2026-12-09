@@ -87,7 +87,8 @@
     "rateLimit": "リクエストが多すぎます。しばらくしてから再試行してください。",
     "serverError": "サーバーエラーが発生しました。再試行してください。",
     "networkError": "サーバーに接続できません。",
-    "retryAfter": "再試行まで"
+    "retryAfter": "再試行まで",
+    "timeout": "リクエストがタイムアウトしました。もう一度お試しください。"
   },
   "fieldEditor": {
     "fieldName": "フィールド名",

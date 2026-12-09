@@ -88,7 +88,8 @@
     "rateLimit": "Too many requests. Please try again later.",
     "serverError": "A server error occurred. Please try again.",
     "networkError": "Unable to connect to the server.",
-    "retryAfter": "Retry after"
+    "retryAfter": "Retry after",
+    "timeout": "The request timed out. Please try again."
   },
   "fieldEditor": {
     "fieldName": "Field name",
