@@ -59,8 +59,6 @@ For production environments:
 
 Local development uses default localhost settings.
 
-## Testing & Code Quality
-
 ## API Endpoints
 
 | Method | Endpoint                  | Response                        |
@@ -111,6 +109,8 @@ The EPL table preset requires exactly 20 records.
 ```
 
 The endpoint returns a JSON array with HTTP status `200` on success. Invalid requests or datasets exceeding generation limits are rejected.
+
+## Testing & Code Quality
 
 **Backend**
 
