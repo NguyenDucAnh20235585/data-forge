@@ -70,12 +70,12 @@ function App() {
 
   const { records, eplRecap, previewVersion, generatedConfig, exportFilename } =
     result;
-  const [loading, setLoading] = useState(false);
   const [streamProgress, setStreamProgress] = useState<{
     completed: number;
     total: number;
   } | null>(null);
   const [progressPhase, setProgressPhase] = useState<ProgressPhase>("idle");
+  const loading = progressPhase === "generating";
   const [showProgress, setShowProgress] = useState(false);
   const [incompleteRecords, setIncompleteRecords] = useState<GeneratedRecord[]>(
     [],
@@ -184,7 +184,7 @@ function App() {
 
   const handleGenerate = async () => {
     if (
-      loading ||
+      abortControllerRef.current !== null ||
       typeof effectiveCount !== "number" ||
       isCountInvalid ||
       isCellLimitExceeded
@@ -219,7 +219,6 @@ function App() {
       }
     }
 
-    setLoading(true);
     const controller = new AbortController();
     abortControllerRef.current = controller;
     let timedOut = false;
@@ -344,7 +343,6 @@ function App() {
     } finally {
       window.clearTimeout(timeoutId);
       abortControllerRef.current = null;
-      setLoading(false);
     }
   };
 
