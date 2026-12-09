@@ -1,5 +1,5 @@
-import { generateEplTable } from './epl-generator';
 import { EPL_CLUBS } from './epl-clubs';
+import { generateEplTable, generateEplSeason } from './epl-generator';
 
 jest.mock('./faker-locale', () => ({
   getFaker: () => {
@@ -67,4 +67,26 @@ describe('EPL table preset', () => {
       ).toBe(true);
     }
   });
+});
+
+it('builds the season recap from the final standings', () => {
+  const { standings, recap } = generateEplSeason();
+
+  expect(recap.champion.club).toBe(standings[0].Club);
+
+  expect(recap.championsLeague.map((team) => team.club)).toEqual(
+    standings.slice(0, 4).map((row) => row.Club),
+  );
+
+  expect(recap.relegated.map((team) => team.club)).toEqual(
+    standings.slice(17).map((row) => row.Club),
+  );
+
+  expect(recap.relegationBattle.survivor.club).toBe(standings[16].Club);
+
+  expect(recap.relegationBattle.firstRelegated.club).toBe(standings[17].Club);
+
+  expect(recap.relegationBattle.pointsGap).toBe(
+    standings[16].Pts - standings[17].Pts,
+  );
 });
