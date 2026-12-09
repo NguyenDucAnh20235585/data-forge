@@ -61,6 +61,57 @@ Local development uses default localhost settings.
 
 ## Testing & Code Quality
 
+## API Endpoints
+
+| Method | Endpoint                  | Response                        |
+| ------ | ------------------------- | ------------------------------- |
+| POST   | `/generate`               | JSON array of preset records    |
+| POST   | `/generate/custom`        | JSON array of custom records    |
+| POST   | `/generate/quick/stream`  | NDJSON stream of preset records |
+| POST   | `/generate/custom/stream` | NDJSON stream of custom records |
+| GET    | `/generate/epl/season`    | EPL standings and season recap  |
+
+### Generation Limits
+
+| Limit          |   JSON | Streaming |
+| -------------- | -----: | --------: |
+| Quick records  | 10,000 |    10,000 |
+| Custom records |  1,000 |    10,000 |
+| Custom fields  |     50 |        50 |
+| Custom cells   | 20,000 |   200,000 |
+| Response size  |  2 MiB |    24 MiB |
+
+The frontend uses streaming endpoints for Quick and Custom generation. JSON endpoints remain available for direct API integration and smaller datasets.
+
+All generation endpoints support the `en`, `vi`, and `ja` locales, with `en` as the default.
+
+The EPL table preset requires exactly 20 records.
+
+### Custom JSON Request Example
+
+`POST /generate/custom`
+
+```json
+{
+  "count": 3,
+  "locale": "en",
+  "fields": [
+    {
+      "name": "fullName",
+      "type": "personName"
+    },
+    {
+      "name": "age",
+      "type": "number",
+      "min": 18,
+      "max": 65
+    }
+  ]
+}
+```
+
+The endpoint returns a JSON array with HTTP status `200` on success. Invalid requests or datasets exceeding generation limits are rejected.
+
 **Backend**
 
 - `npm run test` — Unit tests
