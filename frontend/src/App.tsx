@@ -39,6 +39,14 @@ type ProgressPhase = "idle" | "generating" | "complete" | "fading";
 const EPL_REQUEST_TIMEOUT_MS = 30_000;
 const STREAM_REQUEST_TIMEOUT_MS = 120_000;
 
+type GenerationResult = {
+  records: GeneratedRecord[];
+  eplRecap: EplSeasonResponse["recap"] | null;
+  previewVersion: number;
+  generatedConfig: string | null;
+  exportFilename: string;
+};
+
 function App() {
   const { t, i18n } = useTranslation();
   const previewRef = useRef<HTMLElement>(null);
@@ -52,13 +60,16 @@ function App() {
       : "en";
   const [preset, setPreset] = useState<Preset>("users");
   const [count, setCount] = useState<number | "">(3);
-  const [records, setRecords] = useState<GeneratedRecord[]>([]);
-  const [eplRecap, setEplRecap] = useState<EplSeasonResponse["recap"] | null>(
-    null,
-  );
-  const [previewVersion, setPreviewVersion] = useState(0);
-  const [generatedConfig, setGeneratedConfig] = useState<string | null>(null);
-  const [exportFilename, setExportFilename] = useState("data-forge");
+  const [result, setResult] = useState<GenerationResult>({
+    records: [],
+    eplRecap: null,
+    previewVersion: 0,
+    generatedConfig: null,
+    exportFilename: "data-forge",
+  });
+
+  const { records, eplRecap, previewVersion, generatedConfig, exportFilename } =
+    result;
   const [loading, setLoading] = useState(false);
   const [streamProgress, setStreamProgress] = useState<{
     completed: number;
@@ -283,15 +294,16 @@ function App() {
         });
       }
 
-      setRecords(data);
-      setEplRecap(nextRecap);
-      setPreviewVersion((version) => version + 1);
-      setGeneratedConfig(currentConfig);
-
       const datasetName = mode === "custom" ? "custom" : preset;
       const date = new Date().toISOString().slice(0, 10);
 
-      setExportFilename(`data-forge-${datasetName}-${date}`);
+      setResult((previous) => ({
+        records: data,
+        eplRecap: nextRecap,
+        previewVersion: previous.previewVersion + 1,
+        generatedConfig: currentConfig,
+        exportFilename: `data-forge-${datasetName}-${date}`,
+      }));
 
       setProgressPhase("complete");
     } catch (error) {
