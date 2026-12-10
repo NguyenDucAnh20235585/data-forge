@@ -1,6 +1,6 @@
 import type { Preset, CustomField, GeneratedRecord } from "../types/generator";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   ApiError,
@@ -206,6 +206,45 @@ export function useGenerate() {
     setError("");
     setApiError(null);
   };
+
+  useEffect(() => {
+    if (progressPhase === "generating") {
+      const timer = window.setTimeout(() => {
+        setShowProgress(true);
+      }, 250);
+
+      return () => window.clearTimeout(timer);
+    }
+
+    if (progressPhase === "complete") {
+      const timer = window.setTimeout(() => {
+        setProgressPhase("fading");
+      }, 1200);
+
+      return () => window.clearTimeout(timer);
+    }
+
+    if (progressPhase === "fading") {
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      const timer = window.setTimeout(
+        () => {
+          setProgressPhase("idle");
+        },
+        reduceMotion ? 0 : 300,
+      );
+
+      return () => window.clearTimeout(timer);
+    }
+  }, [progressPhase]);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   return {
     result,

@@ -10,47 +10,24 @@ import {
   MAX_CUSTOM_CELLS,
 } from "./constants/generatorLimits";
 
-import {
-  ApiError,
-  generateDataStream,
-  generateEplSeason,
-  type EplSeasonResponse,
-} from "./api/generatorApi";
+import { useGenerate } from "./hooks/useGenerate";
+
 import { validateAllFields } from "./utils/validateFields";
 import SettingsMenu from "./components/SettingsMenu";
 import { useTranslation } from "react-i18next";
 import { GenerationProgress } from "./components/GenerationProgress";
 import "./i18n";
 
-import type {
-  Preset,
-  CustomField,
-  EditorField,
-  GeneratedRecord,
-} from "./types/generator";
+import type { Preset, CustomField, EditorField } from "./types/generator";
 
 import PreviewTable from "./components/PreviewTable";
 import EplSeasonRecap from "./components/EplSeasonRecap";
 import CustomFieldEditor from "./components/CustomFieldEditor";
 import { exportJson, exportCsv } from "./utils/exportData";
 
-type ProgressPhase = "idle" | "generating" | "complete" | "fading";
-
-const EPL_REQUEST_TIMEOUT_MS = 30_000;
-const STREAM_REQUEST_TIMEOUT_MS = 120_000;
-
-type GenerationResult = {
-  records: GeneratedRecord[];
-  eplRecap: EplSeasonResponse["recap"] | null;
-  previewVersion: number;
-  generatedConfig: string | null;
-  exportFilename: string;
-};
-
 function App() {
   const { t, i18n } = useTranslation();
   const previewRef = useRef<HTMLElement>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
   const customFieldsRef = useRef<HTMLDivElement>(null);
   const pendingNewFieldIndexRef = useRef<number | null>(null);
   const nextFieldIdRef = useRef(1);
@@ -60,29 +37,26 @@ function App() {
       : "en";
   const [preset, setPreset] = useState<Preset>("users");
   const [count, setCount] = useState<number | "">(3);
-  const [result, setResult] = useState<GenerationResult>({
-    records: [],
-    eplRecap: null,
-    previewVersion: 0,
-    generatedConfig: null,
-    exportFilename: "data-forge",
-  });
+
+  const {
+    result,
+    loading,
+    progressPhase,
+    streamProgress,
+    showProgress,
+    incompleteRecords,
+    error,
+    apiError,
+    generate,
+    cancel,
+    clearError,
+  } = useGenerate();
+
+  const [mode, setMode] = useState<"quick" | "custom">("quick");
 
   const { records, eplRecap, previewVersion, generatedConfig, exportFilename } =
     result;
-  const [streamProgress, setStreamProgress] = useState<{
-    completed: number;
-    total: number;
-  } | null>(null);
-  const [progressPhase, setProgressPhase] = useState<ProgressPhase>("idle");
-  const loading = progressPhase === "generating";
-  const [showProgress, setShowProgress] = useState(false);
-  const [incompleteRecords, setIncompleteRecords] = useState<GeneratedRecord[]>(
-    [],
-  );
-  const [apiError, setApiError] = useState<ApiError | null>(null);
-  const [error, setError] = useState("");
-  const [mode, setMode] = useState<"quick" | "custom">("quick");
+
   const maxRecords = mode === "custom" ? MAX_CUSTOM_RECORDS : MAX_QUICK_RECORDS;
 
   const [fields, setFields] = useState<EditorField[]>([
@@ -110,7 +84,7 @@ function App() {
 
   const updateFields: typeof setFields = (update) => {
     setFields(update);
-    setError("");
+    clearError();
   };
 
   const payloadFields = fields.map((field): CustomField => {
@@ -184,7 +158,7 @@ function App() {
 
   const handleGenerate = async () => {
     if (
-      abortControllerRef.current !== null ||
+      loading ||
       typeof effectiveCount !== "number" ||
       isCountInvalid ||
       isCellLimitExceeded
@@ -194,7 +168,7 @@ function App() {
       const errors = validateAllFields(fields);
 
       if (errors.length > 0) {
-        setError("");
+        clearError();
 
         const firstError = errors[0];
 
@@ -219,170 +193,48 @@ function App() {
       }
     }
 
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-    let timedOut = false;
+    if (mode === "custom") {
+      const normalizedFields = payloadFields.map((field) =>
+        field.type === "choice"
+          ? {
+              ...field,
+              options: field.options?.map((option) => option.trim()),
+            }
+          : field,
+      );
 
-    const timeoutId = window.setTimeout(
-      () => {
-        if (controller.signal.aborted) return;
-
-        timedOut = true;
-        controller.abort();
-      },
-      isEplTable ? EPL_REQUEST_TIMEOUT_MS : STREAM_REQUEST_TIMEOUT_MS,
-    );
-    setError("");
-    setApiError(null);
-    setStreamProgress(null);
-    setIncompleteRecords([]);
-    setShowProgress(false);
-    setProgressPhase("generating");
-    const lastPartial: GeneratedRecord[] = [];
-
-    try {
-      let data: GeneratedRecord[];
-      let nextRecap: EplSeasonResponse["recap"] | null = null;
-
-      if (mode === "custom") {
-        const normalizedFields = payloadFields.map((field) =>
-          field.type === "choice"
-            ? {
-                ...field,
-                options: field.options?.map((option) => option.trim()),
-              }
-            : field,
-        );
-
-        data = await generateDataStream(
-          "custom",
-          { count: effectiveCount, fields: normalizedFields },
-          locale,
-          (completed, total, batch) => {
-            lastPartial.push(...batch);
-            setStreamProgress({ completed, total });
-          },
-          controller.signal,
-        );
-      } else if (isEplTable) {
-        const season = await generateEplSeason(locale, controller.signal);
-
-        data = season.standings;
-        nextRecap = season.recap;
-      } else {
-        data = await generateDataStream(
-          "quick",
-          { count: effectiveCount, preset },
-          locale,
-          (completed, total, batch) => {
-            lastPartial.push(...batch);
-            setStreamProgress({ completed, total });
-          },
-          controller.signal,
-        );
-      }
-
-      if (mode === "quick") {
-        if (!Array.isArray(data) || data.length !== effectiveCount) {
-          throw new Error("Incomplete generation response.");
-        }
-
-        setStreamProgress({
-          completed: data.length,
-          total: effectiveCount,
-        });
-      }
-
-      const datasetName = mode === "custom" ? "custom" : preset;
-      const date = new Date().toISOString().slice(0, 10);
-
-      setResult((previous) => ({
-        records: data,
-        eplRecap: nextRecap,
-        previewVersion: previous.previewVersion + 1,
-        generatedConfig: currentConfig,
-        exportFilename: `data-forge-${datasetName}-${date}`,
-      }));
-
-      setProgressPhase("complete");
-    } catch (error) {
-      if (timedOut) {
-        setError("errors.timeout");
-      } else if (!controller.signal.aborted) {
-        console.error(error);
-
-        if (error instanceof ApiError) {
-          setApiError(error);
-
-          switch (error.status) {
-            case 400:
-              setError("errors.badRequest");
-              break;
-            case 413:
-              setError("errors.payloadTooLarge");
-              break;
-            case 429:
-              setError("errors.rateLimit");
-              break;
-            default:
-              setError("errors.serverError");
-          }
-        } else if (error instanceof TypeError) {
-          setError("errors.networkError");
-        } else {
-          setError("errors.generateFailed");
-        }
-      }
-
-      setProgressPhase("idle");
-      setStreamProgress(null);
-
-      if (lastPartial.length > 0) {
-        setIncompleteRecords(lastPartial);
-      }
-    } finally {
-      window.clearTimeout(timeoutId);
-      abortControllerRef.current = null;
+      await generate({
+        kind: "custom",
+        count: effectiveCount,
+        fields: normalizedFields,
+        locale,
+        currentConfig,
+      });
+    } else if (preset === "eplTable") {
+      await generate({
+        kind: "epl",
+        locale,
+        currentConfig,
+      });
+    } else {
+      await generate({
+        kind: "quick",
+        count: effectiveCount,
+        preset,
+        locale,
+        currentConfig,
+      });
     }
   };
 
   useEffect(() => {
-    if (progressPhase === "generating") {
-      const timer = window.setTimeout(() => {
-        setShowProgress(true);
-      }, 250);
+    if (progressPhase !== "complete") return;
 
-      return () => window.clearTimeout(timer);
-    }
-    if (progressPhase === "complete") {
-      const frame = requestAnimationFrame(() => {
-        scrollToElement(previewRef.current);
-      });
+    const frame = requestAnimationFrame(() => {
+      scrollToElement(previewRef.current);
+    });
 
-      const timer = window.setTimeout(() => {
-        setProgressPhase("fading");
-      }, 1200);
-
-      return () => {
-        cancelAnimationFrame(frame);
-        window.clearTimeout(timer);
-      };
-    }
-
-    if (progressPhase === "fading") {
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
-      const timer = window.setTimeout(
-        () => {
-          setProgressPhase("idle");
-        },
-        reduceMotion ? 0 : 300,
-      );
-
-      return () => window.clearTimeout(timer);
-    }
+    return () => cancelAnimationFrame(frame);
   }, [progressPhase]);
 
   return (
@@ -432,7 +284,7 @@ function App() {
               aria-pressed={mode === "quick"}
               onClick={() => {
                 setMode("quick");
-                setError("");
+                clearError();
               }}
               className={`mode-tab min-w-0 flex-1 whitespace-nowrap rounded-md px-2 py-2 text-xs sm:flex-none sm:px-4 sm:text-sm font-medium ${
                 mode === "quick"
@@ -448,7 +300,7 @@ function App() {
               aria-pressed={mode === "custom"}
               onClick={() => {
                 setMode("custom");
-                setError("");
+                clearError();
               }}
               className={`mode-tab min-w-0 flex-1 whitespace-nowrap rounded-md px-2 py-2 text-xs sm:flex-none sm:px-4 sm:text-sm font-medium ${
                 mode === "custom"
@@ -561,7 +413,7 @@ function App() {
             {loading && (
               <button
                 type="button"
-                onClick={() => abortControllerRef.current?.abort()}
+                onClick={cancel}
                 className="rounded-md border border-control-outline px-4 py-3 text-sm font-medium text-ink"
               >
                 {t("configuration.cancel")}
