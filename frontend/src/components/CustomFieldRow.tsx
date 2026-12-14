@@ -1,7 +1,9 @@
 import { useId } from "react";
-import type { CustomField } from "../types/generator";
 import type { FieldValidationError } from "../utils/validateFields";
 import { useTranslation } from "react-i18next";
+import type { CustomField } from "../types/generator";
+import { CUSTOM_FIELD_TYPES } from "../types/generator";
+import { baseInputClass } from "../utils/inputClasses";
 
 type CustomFieldRowProps = {
   field: CustomField;
@@ -14,10 +16,13 @@ type CustomFieldRowProps = {
 };
 
 const PATTERN_TEMPLATES = [
-  { label: "Order ID", value: "ORD-{digits:6}" },
-  { label: "User Code", value: "USR-{letters:4}" },
-  { label: "Invoice", value: "INV-{digits:8}" },
-  { label: "Product SKU", value: "SKU-{letters:3}-{digits:4}" },
+  { labelKey: "fieldEditor.templates.orderId", value: "ORD-{digits:6}" },
+  { labelKey: "fieldEditor.templates.userCode", value: "USR-{letters:4}" },
+  { labelKey: "fieldEditor.templates.invoice", value: "INV-{digits:8}" },
+  {
+    labelKey: "fieldEditor.templates.productSku",
+    value: "SKU-{letters:3}-{digits:4}",
+  },
 ];
 
 export default function CustomFieldRow({
@@ -46,9 +51,7 @@ export default function CustomFieldRow({
     "pattern",
   ].includes(field.type);
 
-  const baseInputClass =
-    "h-10 w-full min-w-0 rounded-md border bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20";
-
+  const rowInputClass = `${baseInputClass} h-10 w-full min-w-0 px-3 transition-colors`;
   const normalBorder = "border-control-outline";
   const errorBorder = "border-red-500";
 
@@ -67,7 +70,7 @@ export default function CustomFieldRow({
           aria-label={t("fieldEditor.fieldName")}
           aria-invalid={hasNameError}
           aria-describedby={hasNameError ? nameErrorId : undefined}
-          className={`${baseInputClass} ${hasNameError ? errorBorder : normalBorder}`}
+          className={`${rowInputClass} ${hasNameError ? errorBorder : normalBorder}`}
           value={field.name}
           onChange={(event) => onNameChange(event.target.value)}
         />
@@ -76,38 +79,17 @@ export default function CustomFieldRow({
       <div className="min-w-0">
         <select
           aria-label={t("fieldEditor.fieldType")}
-          className={`${baseInputClass} ${normalBorder}`}
+          className={`${rowInputClass} ${normalBorder}`}
           value={field.type}
           onChange={(event) =>
             onTypeChange(event.target.value as CustomField["type"])
           }
         >
-          <option value="personName">
-            {t("fieldEditor.types.personName")}
-          </option>
-          <option value="productName">
-            {t("fieldEditor.types.productName")}
-          </option>
-          <option value="companyName">
-            {t("fieldEditor.types.companyName")}
-          </option>
-          <option value="number">{t("fieldEditor.types.number")}</option>
-          <option value="email">{t("fieldEditor.types.email")}</option>
-          <option value="string">{t("fieldEditor.types.string")}</option>
-          <option value="choice">{t("fieldEditor.types.choice")}</option>
-          <option value="phoneNumber">
-            {t("fieldEditor.types.phoneNumber")}
-          </option>
-          <option value="date">{t("fieldEditor.types.date")}</option>
-          <option value="pattern">{t("fieldEditor.types.pattern")}</option>
-          <option value="firstName">{t("fieldEditor.types.firstName")}</option>
-          <option value="lastName">{t("fieldEditor.types.lastName")}</option>
-          <option value="city">{t("fieldEditor.types.city")}</option>
-          <option value="country">{t("fieldEditor.types.country")}</option>
-          <option value="url">{t("fieldEditor.types.url")}</option>
-          <option value="ipv4">{t("fieldEditor.types.ipv4")}</option>
-          <option value="uuid">{t("fieldEditor.types.uuid")}</option>
-          <option value="boolean">{t("fieldEditor.types.boolean")}</option>
+          {CUSTOM_FIELD_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {t(`fieldEditor.types.${type}`)}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -127,9 +109,7 @@ export default function CustomFieldRow({
                 placeholder="1"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`h-10 w-full min-w-0 rounded-md border bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${rowInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.min ?? ""}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -147,9 +127,7 @@ export default function CustomFieldRow({
                 placeholder="100"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`h-10 w-full min-w-0 rounded-md border bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${rowInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.max ?? ""}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -175,9 +153,7 @@ export default function CustomFieldRow({
                 placeholder="8"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`h-10 w-24 rounded-md border bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${baseInputClass} h-10 w-24 px-3 transition-colors ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.length ?? ""}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -201,10 +177,12 @@ export default function CustomFieldRow({
                 placeholder={t("fieldEditor.choicePlaceholder")}
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`${baseInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
+                className={`${rowInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
                 value={(field.options ?? []).join(",")}
                 onChange={(event) => {
-                  const options = event.target.value.split(",");
+                  const value = event.target.value;
+                  const options = value === "" ? [] : value.split(",");
+
                   onConfigChange({ options });
                 }}
               />
@@ -218,11 +196,10 @@ export default function CustomFieldRow({
               <span className="shrink-0 xl:w-12">{t("fieldEditor.start")}</span>
               <input
                 type="date"
+                max="9999-12-31"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`${baseInputClass} tabular-nums px-2 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${baseInputClass} h-10 w-full min-w-0 tabular-nums px-2 transition-colors ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.startDate ?? ""}
                 onChange={(event) => {
                   onConfigChange({
@@ -236,11 +213,10 @@ export default function CustomFieldRow({
               <span className="shrink-0 xl:w-12">{t("fieldEditor.end")}</span>
               <input
                 type="date"
+                max="9999-12-31"
                 aria-invalid={hasConfigError}
                 aria-describedby={hasConfigError ? configErrorId : undefined}
-                className={`${baseInputClass} tabular-nums px-2 ${
-                  hasConfigError ? errorBorder : normalBorder
-                }`}
+                className={`${baseInputClass} h-10 w-full min-w-0 tabular-nums px-2 transition-colors ${hasConfigError ? errorBorder : normalBorder}`}
                 value={field.endDate ?? ""}
                 onChange={(event) => {
                   onConfigChange({
@@ -257,11 +233,10 @@ export default function CustomFieldRow({
             <input
               type="text"
               placeholder="PLR-{letters:4}-{digits:6}"
+              aria-label={t("fieldEditor.types.pattern")}
               aria-invalid={hasConfigError}
               aria-describedby={hasConfigError ? configErrorId : undefined}
-              className={`${baseInputClass} ${
-                hasConfigError ? errorBorder : normalBorder
-              }`}
+              className={`${rowInputClass} ${hasConfigError ? errorBorder : normalBorder}`}
               value={field.pattern ?? ""}
               onChange={(event) => {
                 onConfigChange({
@@ -272,9 +247,7 @@ export default function CustomFieldRow({
           </div>
         )}
 
-        {!["number", "string", "choice", "date", "pattern"].includes(
-          field.type,
-        ) && <div className="h-10" />}
+        {!needsConfig && <div className="h-10" />}
       </div>
 
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center justify-center">
@@ -367,14 +340,14 @@ export default function CustomFieldRow({
                 <div className="flex flex-wrap gap-2">
                   {PATTERN_TEMPLATES.map((template) => (
                     <button
-                      key={template.label}
+                      key={template.labelKey}
                       type="button"
                       onClick={() =>
                         onConfigChange({ pattern: template.value })
                       }
                       className="rounded-md border border-control-outline bg-surface px-3 py-1.5 text-xs text-ink transition-colors hover:border-accent"
                     >
-                      {template.label}
+                      {t(template.labelKey)}
                     </button>
                   ))}
                 </div>

@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import type { DataLocale } from '../faker-locale';
 import {
   IsArray,
@@ -16,7 +16,13 @@ import {
   MaxLength,
 } from 'class-validator';
 
+import { MAX_CUSTOM_RECORDS, MAX_CUSTOM_FIELDS } from '../generatorLimits';
+import { CUSTOM_FIELD_TYPES, type CustomFieldType } from '../field-types';
+
 export class CustomFieldDto {
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsString()
   @MaxLength(64)
   @Matches(/\S/, {
@@ -46,11 +52,13 @@ export class CustomFieldDto {
   options?: string[];
 
   @IsOptional()
-  @IsDateString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsDateString({ strict: true })
   startDate?: string;
 
   @IsOptional()
-  @IsDateString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsDateString({ strict: true })
   endDate?: string;
 
   @IsOptional()
@@ -61,56 +69,19 @@ export class CustomFieldDto {
   })
   pattern?: string;
 
-  @IsIn([
-    'personName',
-    'productName',
-    'companyName',
-    'number',
-    'email',
-    'string',
-    'choice',
-    'phoneNumber',
-    'date',
-    'pattern',
-    'firstName',
-    'lastName',
-    'city',
-    'country',
-    'url',
-    'ipv4',
-    'uuid',
-    'boolean',
-  ])
-  type!:
-    | 'personName'
-    | 'productName'
-    | 'companyName'
-    | 'number'
-    | 'email'
-    | 'string'
-    | 'choice'
-    | 'phoneNumber'
-    | 'date'
-    | 'pattern'
-    | 'firstName'
-    | 'lastName'
-    | 'city'
-    | 'country'
-    | 'url'
-    | 'ipv4'
-    | 'uuid'
-    | 'boolean';
+  @IsIn([...CUSTOM_FIELD_TYPES])
+  type!: CustomFieldType;
 }
 
 export class GenerateCustomDto {
   @IsInt()
   @Min(1)
-  @Max(10_000)
+  @Max(MAX_CUSTOM_RECORDS)
   count!: number;
 
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(50)
+  @ArrayMaxSize(MAX_CUSTOM_FIELDS)
   @ValidateNested({ each: true })
   @Type(() => CustomFieldDto)
   fields!: CustomFieldDto[];

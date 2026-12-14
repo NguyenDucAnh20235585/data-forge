@@ -3,7 +3,8 @@
     "title": "Cài đặt",
     "language": "Ngôn ngữ",
     "darkMode": "Chế độ tối",
-    "off": "Tắt"
+    "open": "Mở cài đặt",
+    "close": "Đóng cài đặt"
   },
   "configuration": {
     "description": "Chọn 1 mẫu có sẵn hoặc tự định nghĩa các trường dữ liệu.",
@@ -23,12 +24,13 @@
     },
     "addField": "Thêm trường dữ liệu",
     "generateData": "Tạo dữ liệu",
-    "generating": "Đang tạo..."
+    "generating": "Đang tạo...",
+    "cancel": "Hủy"
   },
   "generation": {
     "preparing": "Đang chuẩn bị dữ liệu...",
     "generating": "Đang tạo dữ liệu...",
-    "finishing": "Đang hoàn tất chiết xuất...",
+    "finishing": "Đang hoàn tất quá trình tạo dữ liệu...",
     "complete": "Tạo dữ liệu thành công!",
     "progressLabel": "Tiến độ tạo dữ liệu",
     "records": "{{completed}} / {{total}} bản ghi",
@@ -49,14 +51,16 @@
   },
 
   "eplRecap": {
+    "points": "Điểm",
+    "goalsFor": "Bàn thắng",
+    "goalsAgainst": "Bàn thua",
     "title": "Tổng kết mùa giải Premier League",
     "champion": "Nhà vô địch",
     "championDescription": "Ghi {{gf}} bàn và thủng lưới {{ga}} bàn.",
     "championsLeague": "Top 4 dự Champions League",
     "relegated": "Các đội xuống hạng",
     "relegationBattle": "Cuộc đua trụ hạng",
-    "relegationGap": "{{survivor}} trụ hạng thành công, hơn {{relegated}} {{gap}} điểm.",
-    "relegationTie": "{{survivor}} và {{relegated}} cùng có {{points}} điểm. {{survivor}} xếp thứ 17 nhờ tiêu chí phụ.",
+    "relegationGap_other": "{{survivor}} trụ hạng thành công, hơn {{relegated}} {{count}} điểm.",
     "styles": {
       "attacking": "Tấn công tổng lực",
       "defensive": "Phòng ngự chặt",
@@ -68,7 +72,7 @@
     "tieGD": "{{survivor}} và {{relegated}} cùng có {{points}} điểm. {{survivor}} trụ hạng nhờ hiệu số bàn thắng bại tốt hơn.",
     "tieGF": "{{survivor}} và {{relegated}} bằng điểm và hiệu số. {{survivor}} xếp trên nhờ ghi nhiều bàn thắng hơn.",
     "tieFurther": "Hai đội bằng điểm, hiệu số và số bàn thắng ghi được. Data Forge sử dụng thứ tự tên CLB (A–Z) để phân định thứ hạng.",
-    "titleGap": "{{champion}} vô địch với {{points}} điểm, hơn {{runnerUp}} {{gap}} điểm.",
+    "titleGap_other": "{{champion}} vô địch với {{points}} điểm, hơn {{runnerUp}} {{count}} điểm.",
     "titleGD": "{{champion}} và {{runnerUp}} cùng có {{points}} điểm. {{champion}} vô địch nhờ hiệu số tốt hơn.",
     "titleGF": "{{champion}} vô địch nhờ ghi nhiều bàn hơn {{runnerUp}} khi hai đội bằng điểm và hiệu số.",
     "titleAlphabetical": "Hai đội bằng điểm, hiệu số và bàn thắng ghi được. Data Forge phân định theo tên CLB (A–Z)."
@@ -76,7 +80,14 @@
 
   "errors": {
     "generateFailed": "Không thể tạo dữ liệu. Vui lòng thử lại.",
-    "partialGeneration": "Đã nhận {{count}} bản ghi. Dữ liệu chưa hoàn chỉnh — không thể xuất file."
+    "partialGeneration": "Đã nhận {{count}} bản ghi. Dữ liệu chưa hoàn chỉnh — không thể xuất file.",
+    "badRequest": "Yêu cầu tạo dữ liệu không hợp lệ.",
+    "payloadTooLarge": "Bộ dữ liệu yêu cầu quá lớn.",
+    "rateLimit": "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
+    "serverError": "Máy chủ gặp lỗi. Vui lòng thử lại.",
+    "networkError": "Không thể kết nối đến máy chủ.",
+    "retryAfter": "Thử lại sau",
+    "timeout": "Yêu cầu đã hết thời gian chờ. Vui lòng thử lại."
   },
   "fieldEditor": {
     "fieldName": "Tên trường",
@@ -91,7 +102,13 @@
     "choicePlaceholder": "Thường, Hiếm, Sử thi",
     "choiceHint": "Ngăn cách các lựa chọn bằng dấu phẩy, ví dụ: Thường, Hiếm, Sử thi.",
     "patternHint": "Dùng {digits:6} để tạo 6 chữ số, {letters:4} để tạo 4 chữ cái, hoặc {choice:Red|Blue} để chọn một giá trị.",
-    "quickTemplates": "Mẫu có sẵn:",
+    "quickTemplates": "Mẫu định dạng:",
+    "templates": {
+      "orderId": "Mã đơn hàng",
+      "userCode": "Mã người dùng",
+      "invoice": "Hóa đơn",
+      "productSku": "Mã sản phẩm (SKU)"
+    },
     "types": {
       "personName": "Tên người",
       "productName": "Tên sản phẩm",
@@ -113,14 +130,45 @@
       "boolean": "Đúng / Sai"
     }
   },
+
   "validation": {
     "emptyName": "Tên trường dữ liệu không được để trống.",
+    "nameTooLong": "Tên trường dữ liệu không được vượt quá 64 ký tự.",
     "duplicateName": "Tên các trường dữ liệu không được trùng nhau, kể cả khi khác chữ hoa hoặc chữ thường.",
+    "recordCountRange": "Nhập số nguyên từ 1 đến {{max}}.",
     "invalidNumber": "Trường \"{{name}}\": Min và Max phải là số nguyên hợp lệ. Min không được lớn hơn Max.",
     "invalidString": "Trường \"{{name}}\": Độ dài chuỗi phải từ 1 đến 100.",
     "invalidChoice": "Trường \"{{name}}\": Cần ít nhất một lựa chọn không rỗng và không được có lựa chọn bỏ trống.",
     "invalidDate": "Trường \"{{name}}\": Cần nhập cả hai ngày. Ngày bắt đầu không được sau ngày kết thúc.",
-    "invalidPattern": "Pattern không hợp lệ. Xem Mẫu nhanh."
+    "invalidPattern": "Mẫu không hợp lệ. Xem phần Mẫu định dạng.",
+    "numericName": "Tên trường không được chỉ chứa chữ số.",
+    "cellLimitExceeded": "Bộ dữ liệu có {{total}} ô, vượt giới hạn {{max}} ô. Hãy giảm số bản ghi hoặc số trường.",
+
+    "choiceLimit": "Trường \"{{name}}\": Tối đa 20 lựa chọn, mỗi lựa chọn không vượt quá 100 ký tự.",
+    "choiceRequired": "Vui lòng nhập ít nhất một lựa chọn.",
+    "choiceEmpty": "Danh sách chứa lựa chọn trống. Hãy xóa hoặc điền nội dung.",
+    "choiceTooMany": "Số lựa chọn vượt quá giới hạn 20.",
+    "choiceTooLong": "Một lựa chọn vượt quá giới hạn 100 ký tự.",
+
+    "countInvalid": "Nhập số nguyên từ 1 đến {{max}}.",
+
+    "numberMinInteger": "Min phải là số nguyên an toàn.",
+    "numberMaxInteger": "Max phải là số nguyên an toàn.",
+    "numberInvalidRange": "Min không được lớn hơn Max.",
+
+    "stringLengthInteger": "Độ dài chuỗi phải là số nguyên.",
+    "stringLengthRange": "Độ dài chuỗi phải từ 1 đến 100.",
+
+    "dateRequired": "Vui lòng nhập cả ngày bắt đầu và ngày kết thúc.",
+    "dateInvalid": "Ngày tháng không hợp lệ.",
+    "dateInvalidRange": "Ngày bắt đầu không được sau ngày kết thúc.",
+
+    "patternRequired": "Pattern không được để trống.",
+    "patternTokenLength": "Số lượng chữ số hoặc chữ cái phải từ 1 đến 100.",
+    "patternChoiceCount": "Token choice cần ít nhất hai lựa chọn.",
+    "patternChoiceEmpty": "Các lựa chọn trong token choice không được để trống.",
+    "patternSyntax": "Cú pháp Pattern không hợp lệ. Hãy tham khảo hướng dẫn bên dưới.",
+    "patternTooLong": "Pattern không được vượt quá 200 ký tự."
   },
   "appDescription": "Tạo dữ liệu giả để kiểm thử.",
   "configureDataset": "Cấu hình bộ dữ liệu"

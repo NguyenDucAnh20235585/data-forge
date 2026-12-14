@@ -1,10 +1,15 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-
-import { ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  if (process.env.VERCEL === '1') {
+    app.set('trust proxy', 1);
+  }
+
+  app.useBodyParser('json', { limit: '512kb' });
 
   const corsOrigin =
     process.env.CORS_ORIGIN ??
@@ -21,15 +26,9 @@ async function bootstrap() {
 
   app.enableCors({
     origin: allowedOrigins,
+    exposedHeaders: ['Retry-After'],
   });
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
   await app.listen(process.env.PORT ?? 3000);
 }
 void bootstrap();

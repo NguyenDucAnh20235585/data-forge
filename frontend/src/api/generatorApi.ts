@@ -34,38 +34,40 @@ const API_BASE_URL = (
   (import.meta.env.DEV ? "http://localhost:3000" : "")
 ).replace(/\/+$/, "");
 
-export async function generateData(
-  mode: "quick" | "custom",
-  payload: GeneratePayload,
-  locale: DataLocale,
-): Promise<GeneratedRecord[]> {
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_URL is required in production.");
+export class ApiError extends Error {
+  readonly status: number;
+  readonly retryAfter: string | null;
+
+  constructor(
+    status: number,
+    message: string,
+    retryAfter: string | null = null,
+  ) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.retryAfter = retryAfter;
   }
-
-  const endpoint =
-    mode === "quick"
-      ? `${API_BASE_URL}/generate`
-      : `${API_BASE_URL}/generate/custom`;
-
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ ...payload, locale }),
-  });
-
-  if (!response.ok) {
-    const details = await response.text();
-    throw new Error(details);
-  }
-
-  return response.json();
 }
 
-export async function generateCustomDataStream(
-  payload: { count: number; fields: CustomField[] },
+async function createApiError(response: Response) {
+  const body = await response.json().catch(() => null);
+  const message = Array.isArray(body?.message)
+    ? body.message.join("; ")
+    : typeof body?.message === "string"
+      ? body.message
+      : response.statusText;
+
+  return new ApiError(
+    response.status,
+    message,
+    response.headers.get("Retry-After"),
+  );
+}
+
+export async function generateDataStream(
+  mode: "quick" | "custom",
+  payload: GeneratePayload,
   locale: DataLocale,
   onProgress: (
     completed: number,
@@ -78,7 +80,7 @@ export async function generateCustomDataStream(
     throw new Error("VITE_API_URL is required in production.");
   }
 
-  const response = await fetch(`${API_BASE_URL}/generate/custom/stream`, {
+  const response = await fetch(`${API_BASE_URL}/generate/${mode}/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...payload, locale }),
@@ -86,7 +88,7 @@ export async function generateCustomDataStream(
   });
 
   if (!response.ok) {
-    throw new Error(await response.text());
+    throw await createApiError(response);
   }
 
   if (!response.body) {
@@ -144,13 +146,15 @@ export async function generateCustomDataStream(
 
 export async function generateEplSeason(
   locale: "en" | "vi" | "ja",
+  signal?: AbortSignal,
 ): Promise<EplSeasonResponse> {
   const response = await fetch(
     `${API_BASE_URL}/generate/epl/season?locale=${locale}`,
+    { signal },
   );
 
   if (!response.ok) {
-    throw new Error("Failed to generate EPL season.");
+    throw await createApiError(response);
   }
 
   return (await response.json()) as EplSeasonResponse;

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { readStorage, writeStorage } from "../utils/storage";
+import { baseInputClass } from "../utils/inputClasses";
 
 function SettingsMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -8,14 +10,14 @@ function SettingsMenu() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [darkMode, setDarkMode] = useState(
-    () => localStorage.getItem("data-forge-theme") === "dark",
+    () => readStorage("data-forge-theme") === "dark",
   );
 
   // Dark Mode
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
 
-    localStorage.setItem("data-forge-theme", darkMode ? "dark" : "light");
+    writeStorage("data-forge-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
   useEffect(() => {
@@ -45,7 +47,7 @@ function SettingsMenu() {
     <div className="shrink-0">
       <button
         type="button"
-        aria-label="Open settings"
+        aria-label={t("settings.open")}
         aria-haspopup="dialog"
         onClick={() => {
           dialogRef.current?.showModal();
@@ -91,7 +93,7 @@ function SettingsMenu() {
 
           <button
             type="button"
-            aria-label="Close settings"
+            aria-label={t("settings.close")}
             onClick={() => dialogRef.current?.close()}
             className="rounded-md p-2 text-muted hover:bg-surface-soft hover:text-ink"
           >
@@ -111,10 +113,10 @@ function SettingsMenu() {
               onChange={(event) => {
                 const language = event.target.value;
 
-                localStorage.setItem("data-forge-language", language);
+                writeStorage("data-forge-language", language);
                 void i18n.changeLanguage(language);
               }}
-              className="h-10 w-32 rounded-md border border-control-outline bg-surface px-3 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+              className={`${baseInputClass} h-10 w-32 border-control-outline px-3`}
             >
               <option value="en">English</option>
               <option value="vi">Tiếng Việt</option>

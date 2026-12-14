@@ -1,80 +1,109 @@
 import { useEffect, useRef, useState } from "react";
+import { scrollToElement } from "./utils/scrollToElement";
+import { baseInputClass } from "./utils/inputClasses";
+import OutlineButton from "./components/OutlineButton";
 
 import {
-  generateData,
-  generateCustomDataStream,
-  generateEplSeason,
-  type EplSeasonResponse,
-} from "./api/generatorApi";
+  MAX_QUICK_RECORDS,
+  MAX_CUSTOM_RECORDS,
+  MAX_CUSTOM_FIELDS,
+  MAX_CUSTOM_CELLS,
+} from "./constants/generatorLimits";
+
+import { useGenerate } from "./hooks/useGenerate";
+
 import { validateAllFields } from "./utils/validateFields";
 import SettingsMenu from "./components/SettingsMenu";
 import { useTranslation } from "react-i18next";
 import { GenerationProgress } from "./components/GenerationProgress";
 import "./i18n";
 
-import type { Preset, CustomField, GeneratedRecord } from "./types/generator";
+import type { Preset, CustomField, EditorField } from "./types/generator";
 
 import PreviewTable from "./components/PreviewTable";
 import EplSeasonRecap from "./components/EplSeasonRecap";
 import CustomFieldEditor from "./components/CustomFieldEditor";
 import { exportJson, exportCsv } from "./utils/exportData";
 
-type ProgressPhase = "idle" | "generating" | "complete" | "fading";
-
 function App() {
   const { t, i18n } = useTranslation();
   const previewRef = useRef<HTMLElement>(null);
   const customFieldsRef = useRef<HTMLDivElement>(null);
   const pendingNewFieldIndexRef = useRef<number | null>(null);
+  const nextFieldIdRef = useRef(1);
   const locale =
     i18n.resolvedLanguage === "vi" || i18n.resolvedLanguage === "ja"
       ? i18n.resolvedLanguage
       : "en";
   const [preset, setPreset] = useState<Preset>("users");
-  const [count, setCount] = useState(3);
-  const [records, setRecords] = useState<GeneratedRecord[]>([]);
-  const [eplRecap, setEplRecap] = useState<EplSeasonResponse["recap"] | null>(
-    null,
-  );
-  const [previewVersion, setPreviewVersion] = useState(0);
-  const [generatedConfig, setGeneratedConfig] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [streamProgress, setStreamProgress] = useState<{
-    completed: number;
-    total: number;
-  } | null>(null);
-  const [progressPhase, setProgressPhase] = useState<ProgressPhase>("idle");
-  const [incompleteRecords, setIncompleteRecords] = useState<GeneratedRecord[]>(
-    [],
-  );
-  const [error, setError] = useState("");
-  const [mode, setMode] = useState<"quick" | "custom">("quick");
-  const maxRecords = mode === "custom" ? 10_000 : 1_000;
+  const [count, setCount] = useState<number | "">(3);
 
-  const [fields, setFields] = useState<CustomField[]>([
-    { name: "playerName", type: "personName" },
+  const {
+    result,
+    loading,
+    progressPhase,
+    streamProgress,
+    showProgress,
+    incompleteRecords,
+    error,
+    apiError,
+    generate,
+    cancel,
+    clearError,
+  } = useGenerate();
+
+  const [mode, setMode] = useState<"quick" | "custom">("quick");
+
+  const { records, eplRecap, previewVersion, generatedConfig, exportFilename } =
+    result;
+
+  const maxRecords = mode === "custom" ? MAX_CUSTOM_RECORDS : MAX_QUICK_RECORDS;
+
+  const [fields, setFields] = useState<EditorField[]>([
+    { id: "field-0", name: "playerName", type: "personName" },
   ]);
 
   const isEplTable = mode === "quick" && preset === "eplTable";
   const effectiveCount = isEplTable ? 20 : count;
 
-  const [hasTriedGenerate, setHasTriedGenerate] = useState(false);
+  const isCountInvalid =
+    typeof effectiveCount !== "number" ||
+    !Number.isInteger(effectiveCount) ||
+    effectiveCount < 1 ||
+    effectiveCount > maxRecords;
 
-  const fieldErrors =
-    mode === "custom" && hasTriedGenerate ? validateAllFields(fields) : [];
+  const hasReachedFieldLimit = fields.length >= MAX_CUSTOM_FIELDS;
+
+  const totalCells =
+    typeof effectiveCount === "number" ? effectiveCount * fields.length : 0;
+
+  const isCellLimitExceeded =
+    mode === "custom" && !isCountInvalid && totalCells > MAX_CUSTOM_CELLS;
+
+  const fieldErrors = mode === "custom" ? validateAllFields(fields) : [];
 
   const updateFields: typeof setFields = (update) => {
     setFields(update);
-    setError("");
+    clearError();
   };
 
+  const payloadFields = fields.map((field): CustomField => {
+    const payload: CustomField & { id?: string } = { ...field };
+    delete payload.id;
+    return payload;
+  });
+
   const currentConfig = JSON.stringify(
-    mode === "quick"
-      ? { mode, count: effectiveCount, preset, locale }
-      : { mode, count, fields, locale },
+    isEplTable
+      ? { mode, preset }
+      : mode === "quick"
+        ? { mode, count: effectiveCount, preset, locale }
+        : { mode, count, fields: payloadFields, locale },
   );
 
   const handleAddField = () => {
+    if (hasReachedFieldLimit) return;
+    const id = `field-${nextFieldIdRef.current++}`;
     pendingNewFieldIndexRef.current = fields.length;
     updateFields((previous) => {
       let next = 2;
@@ -87,7 +116,7 @@ function App() {
         next++;
       }
 
-      return [...previous, { name: `field${next}`, type: "number" }];
+      return [...previous, { id, name: `field${next}`, type: "number" }];
     });
   };
 
@@ -111,12 +140,7 @@ function App() {
     input.focus({ preventScroll: true });
     input.select();
 
-    row.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-      block: "nearest",
-    });
+    scrollToElement(row, "nearest");
   }, [fields.length]);
 
   const isPreviewStale =
@@ -125,21 +149,26 @@ function App() {
     generatedConfig !== currentConfig;
 
   const handleExportJson = () => {
-    exportJson(records);
+    exportJson(records, exportFilename);
   };
 
   const handleExportCsv = () => {
-    exportCsv(records);
+    exportCsv(records, exportFilename);
   };
 
   const handleGenerate = async () => {
+    if (
+      loading ||
+      typeof effectiveCount !== "number" ||
+      isCountInvalid ||
+      isCellLimitExceeded
+    )
+      return;
     if (mode === "custom") {
-      setHasTriedGenerate(true);
-
       const errors = validateAllFields(fields);
 
       if (errors.length > 0) {
-        setError("");
+        clearError();
 
         const firstError = errors[0];
 
@@ -157,123 +186,55 @@ function App() {
 
           input?.focus({ preventScroll: true });
 
-          row?.scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-              .matches
-              ? "auto"
-              : "smooth",
-            block: "start",
-          });
+          scrollToElement(row);
         });
 
         return;
       }
     }
 
-    setHasTriedGenerate(false);
-    setLoading(true);
-    setError("");
-    setStreamProgress(null);
-    setIncompleteRecords([]);
-    setProgressPhase("generating");
-    const lastPartial: GeneratedRecord[] = [];
+    if (mode === "custom") {
+      const normalizedFields = payloadFields.map((field) =>
+        field.type === "choice"
+          ? {
+              ...field,
+              options: field.options?.map((option) => option.trim()),
+            }
+          : field,
+      );
 
-    try {
-      let data: GeneratedRecord[];
-      let nextRecap: EplSeasonResponse["recap"] | null = null;
-
-      if (mode === "custom") {
-        const normalizedFields = fields.map((field) =>
-          field.type === "choice"
-            ? {
-                ...field,
-                options: field.options?.map((option) => option.trim()),
-              }
-            : field,
-        );
-
-        data = await generateCustomDataStream(
-          { count, fields: normalizedFields },
-          locale,
-          (completed, total, batch) => {
-            lastPartial.push(...batch);
-            setStreamProgress({ completed, total });
-          },
-        );
-      } else if (isEplTable) {
-        const season = await generateEplSeason(locale);
-
-        data = season.standings;
-        nextRecap = season.recap;
-      } else {
-        data = await generateData(
-          "quick",
-          { count: effectiveCount, preset },
-          locale,
-        );
-      }
-
-      // Chỉ thay dataset hoàn chỉnh khi API clear.
-      if (mode === "quick") {
-        if (!Array.isArray(data) || data.length !== effectiveCount) {
-          throw new Error("Incomplete generation response.");
-        }
-
-        setStreamProgress({
-          completed: data.length,
-          total: effectiveCount,
-        });
-      }
-      await new Promise<void>((resolve) => setTimeout(resolve, 1800));
-
-      setRecords(data);
-      setEplRecap(nextRecap);
-      setPreviewVersion((version) => version + 1);
-      setGeneratedConfig(currentConfig);
-      setProgressPhase("complete");
-    } catch (error) {
-      console.error(error);
-      setError("errors.generateFailed");
-      setProgressPhase("idle");
-
-      if (mode === "custom" && lastPartial.length > 0) {
-        setIncompleteRecords(lastPartial);
-      }
-    } finally {
-      setLoading(false);
+      await generate({
+        kind: "custom",
+        count: effectiveCount,
+        fields: normalizedFields,
+        locale,
+        currentConfig,
+      });
+    } else if (preset === "eplTable") {
+      await generate({
+        kind: "epl",
+        locale,
+        currentConfig,
+      });
+    } else {
+      await generate({
+        kind: "quick",
+        count: effectiveCount,
+        preset,
+        locale,
+        currentConfig,
+      });
     }
   };
 
   useEffect(() => {
-    if (progressPhase === "complete") {
-      const timer = window.setTimeout(() => {
-        setProgressPhase("fading");
-      }, 1200);
+    if (progressPhase !== "complete") return;
 
-      return () => window.clearTimeout(timer);
-    }
+    const frame = requestAnimationFrame(() => {
+      scrollToElement(previewRef.current);
+    });
 
-    if (progressPhase === "fading") {
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
-      const timer = window.setTimeout(
-        () => {
-          setProgressPhase("idle");
-
-          requestAnimationFrame(() => {
-            previewRef.current?.scrollIntoView({
-              behavior: reduceMotion ? "auto" : "smooth",
-              block: "start",
-            });
-          });
-        },
-        reduceMotion ? 0 : 300,
-      );
-
-      return () => window.clearTimeout(timer);
-    }
+    return () => cancelAnimationFrame(frame);
   }, [progressPhase]);
 
   return (
@@ -297,7 +258,14 @@ function App() {
       </header>
 
       <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="flex flex-col gap-4 rounded-xl border border-outline bg-surface p-4 sm:p-6 shadow-[0_6px_24px_rgba(26,26,26,0.07)]">
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleGenerate();
+          }}
+          className="flex flex-col gap-4 rounded-xl border border-outline bg-surface p-4 sm:p-6 shadow-[0_6px_24px_rgba(26,26,26,0.07)]"
+        >
           <div>
             <h2 className="text-xl font-semibold text-ink">
               {t("configureDataset")}
@@ -316,8 +284,7 @@ function App() {
               aria-pressed={mode === "quick"}
               onClick={() => {
                 setMode("quick");
-                setError("");
-                setHasTriedGenerate(false);
+                clearError();
               }}
               className={`mode-tab min-w-0 flex-1 whitespace-nowrap rounded-md px-2 py-2 text-xs sm:flex-none sm:px-4 sm:text-sm font-medium ${
                 mode === "quick"
@@ -333,8 +300,7 @@ function App() {
               aria-pressed={mode === "custom"}
               onClick={() => {
                 setMode("custom");
-                setError("");
-                setHasTriedGenerate(false);
+                clearError();
               }}
               className={`mode-tab min-w-0 flex-1 whitespace-nowrap rounded-md px-2 py-2 text-xs sm:flex-none sm:px-4 sm:text-sm font-medium ${
                 mode === "custom"
@@ -367,7 +333,7 @@ function App() {
                       setCount(20);
                     }
                   }}
-                  className="w-56 rounded-md border border-control-outline bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
+                  className={`${baseInputClass} w-56 border-control-outline px-3 py-2.5 transition-colors`}
                 >
                   <option value="users">
                     {t("configuration.presets.users")}
@@ -401,13 +367,24 @@ function App() {
 
               <input
                 id="count"
+                aria-invalid={isCountInvalid || isCellLimitExceeded}
+                aria-describedby={
+                  isCountInvalid
+                    ? "count-error"
+                    : isCellLimitExceeded
+                      ? "cell-limit-error"
+                      : undefined
+                }
                 type="number"
                 min="1"
                 max={maxRecords}
                 value={effectiveCount}
                 disabled={isEplTable}
-                onChange={(event) => setCount(Number(event.target.value))}
-                className="w-32 rounded-md border border-control-outline bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setCount(value === "" ? "" : Number(value));
+                }}
+                className={`${baseInputClass} w-32 border-control-outline px-3 py-2.5 transition-colors`}
               />
             </div>
           </div>
@@ -424,25 +401,52 @@ function App() {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {mode === "custom" && (
-              <button
-                type="button"
+              <OutlineButton
                 onClick={handleAddField}
-                className="rounded-md border border-control-outline bg-surface inline-flex h-11 items-center justify-center px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-soft w-full whitespace-nowrap sm:w-auto"
+                disabled={hasReachedFieldLimit}
+                className="w-full whitespace-nowrap sm:w-auto"
               >
                 {t("configuration.addField")}
+              </OutlineButton>
+            )}
+
+            {loading && (
+              <button
+                type="button"
+                onClick={cancel}
+                className="rounded-md border border-control-outline px-4 py-3 text-sm font-medium text-ink"
+              >
+                {t("configuration.cancel")}
               </button>
             )}
 
+            {isCountInvalid && (
+              <p
+                id="count-error"
+                role="alert"
+                className="min-w-0 text-sm text-red-600 dark:text-red-400"
+              >
+                {t("validation.recordCountRange", { max: maxRecords })}
+              </p>
+            )}
+
+            {isCellLimitExceeded && (
+              <p
+                id="cell-limit-error"
+                role="alert"
+                className="min-w-0 text-sm text-red-600 dark:text-red-400"
+              >
+                {t("validation.cellLimitExceeded", {
+                  max: MAX_CUSTOM_CELLS,
+                  total: totalCells,
+                })}
+              </p>
+            )}
+
             <button
-              type="button"
-              onClick={handleGenerate}
+              type="submit"
               aria-busy={loading}
-              disabled={
-                loading ||
-                !Number.isInteger(effectiveCount) ||
-                effectiveCount < 1 ||
-                effectiveCount > maxRecords
-              }
+              disabled={loading || isCountInvalid || isCellLimitExceeded}
               className="
   inline-flex h-12 w-full items-center justify-center rounded-md px-6
 sm:ml-auto sm:w-44
@@ -451,20 +455,16 @@ sm:ml-auto sm:w-44
   duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
   hover:bg-action-primary-hover 
   shadow-[0_4px_0_#8F7BC4]
-  active:translate-y-[3px]
-  active:shadow-[0_1px_0_#8F7BC4]
-  active:duration-100
+  enabled:active:translate-y-[3px]
+  enabled:active:shadow-[0_1px_0_#8F7BC4]
+  enabled:active:duration-100
   focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
   disabled:cursor-not-allowed disabled:opacity-50
-  disabled:active:scale-100
   disabled:aria-busy:opacity-100
 "
             >
               {loading ? (
-                <span
-                  role="status"
-                  className="animate-[pulse_1s_ease-in-out_infinite] motion-reduce:animate-none"
-                >
+                <span className="animate-[pulse_1s_ease-in-out_infinite] motion-reduce:animate-none">
                   {t("configuration.generating")}
                 </span>
               ) : (
@@ -472,8 +472,24 @@ sm:ml-auto sm:w-44
               )}
             </button>
           </div>
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="sr-only"
+          >
+            {progressPhase === "complete" || progressPhase === "fading"
+              ? t("generation.complete")
+              : progressPhase === "generating"
+                ? streamProgress === null
+                  ? t("generation.preparing")
+                  : streamProgress.completed >= streamProgress.total
+                    ? t("generation.finishing")
+                    : t("generation.generating")
+                : ""}
+          </p>
           <div className="mt-4">
-            {progressPhase !== "idle" && (
+            {showProgress && progressPhase !== "idle" && (
               <div
                 className={`mt-4 transition-opacity duration-300 motion-reduce:transition-none ${
                   progressPhase === "fading" ? "opacity-0" : "opacity-100"
@@ -489,11 +505,23 @@ sm:ml-auto sm:w-44
               </div>
             )}
           </div>
-        </div>
+        </form>
 
         {error && (
-          <p role="alert" className="mt-4 text-sm text-red-600">
+          <p
+            role="alert"
+            className="mt-4 text-sm text-red-600 dark:text-red-400"
+          >
             {t(error)}
+            {apiError && apiError.status < 500 && (
+              <span className="block">{apiError.message}</span>
+            )}
+
+            {apiError?.status === 429 && apiError.retryAfter && (
+              <span className="block">
+                {t("errors.retryAfter")}: {apiError.retryAfter}
+              </span>
+            )}
           </p>
         )}
 
@@ -502,8 +530,6 @@ sm:ml-auto sm:w-44
             <p role="status" className="mb-4 text-sm text-ink">
               {t("errors.partialGeneration", {
                 count: incompleteRecords.length,
-                defaultValue:
-                  "{{count}} records received. Incomplete dataset — export unavailable.",
               })}
             </p>
 
@@ -527,18 +553,19 @@ sm:ml-auto sm:w-44
 
             {records.length > 0 && (
               <div className="flex w-full gap-2 sm:w-auto">
-                <button
+                <OutlineButton
                   onClick={handleExportJson}
-                  className="rounded-md border border-control-outline bg-surface inline-flex h-11 items-center justify-center px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-soft flex-1 whitespace-nowrap sm:flex-none"
+                  className="flex-1 whitespace-nowrap sm:flex-none"
                 >
                   {t("preview.exportJson")}
-                </button>
-                <button
+                </OutlineButton>
+
+                <OutlineButton
                   onClick={handleExportCsv}
-                  className="rounded-md border border-control-outline bg-surface inline-flex h-11 items-center justify-center px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-soft flex-1 whitespace-nowrap sm:flex-none"
+                  className="flex-1 whitespace-nowrap sm:flex-none"
                 >
                   {t("preview.exportCsv")}
-                </button>
+                </OutlineButton>
               </div>
             )}
           </div>

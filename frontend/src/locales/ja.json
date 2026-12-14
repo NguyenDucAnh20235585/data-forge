@@ -3,7 +3,8 @@
     "title": "設定",
     "language": "言語",
     "darkMode": "ダークモード",
-    "off": "オフ"
+    "open": "設定を開く",
+    "close": "設定を閉じる"
   },
   "configuration": {
     "description": "プリセットを選択するか、独自のフィールドを定義してください。",
@@ -19,11 +20,12 @@
       "umamusume": "ウマ娘",
       "eplTable": "プレミアリーグ順位表",
       "orders": "注文",
-      "apiLogs": "APIログI"
+      "apiLogs": "APIログ"
     },
     "addField": "フィールドを追加",
     "generateData": "データを生成",
-    "generating": "生成中..."
+    "generating": "生成中...",
+    "cancel": "キャンセル"
   },
   "generation": {
     "preparing": "データを準備中...",
@@ -49,14 +51,16 @@
   },
 
   "eplRecap": {
+    "points": "勝点",
+    "goalsFor": "得点",
+    "goalsAgainst": "失点",
     "title": "プレミアリーグ シーズン総括",
     "champion": "優勝クラブ",
     "championDescription": "{{gf}}得点、{{ga}}失点を記録。",
     "championsLeague": "チャンピオンズリーグ出場枠 — トップ4",
     "relegated": "降格クラブ",
     "relegationBattle": "残留争い",
-    "relegationGap": "{{survivor}}は{{relegated}}に{{gap}}ポイント差をつけて残留。",
-    "relegationTie": "{{survivor}}と{{relegated}}は{{points}}ポイントで並び、順位決定基準により{{survivor}}が17位。",
+    "relegationGap_other": "{{survivor}}は{{relegated}}に{{count}}ポイント差をつけて残留。",
     "styles": {
       "attacking": "攻撃重視",
       "defensive": "守備重視",
@@ -67,9 +71,9 @@
     },
     "tieGD": "{{survivor}}と{{relegated}}は勝ち点で並びましたが、得失点差で{{survivor}}が残留しました。",
     "tieGF": "{{survivor}}は総得点で{{relegated}}を上回りました。",
-    "tieFurther": "勝ち点、得失点差、総得点が同じため、直接対決の結果による判定が必要です。",
+    "tieFurther": "勝ち点、得失点差、総得点が同じため、Data Forgeではクラブ名のアルファベット順で順位を決定します。",
 
-    "titleGap": "{{champion}}は{{points}}ポイントで優勝し、2位の{{runnerUp}}に{{gap}}ポイント差をつけました。",
+    "titleGap_other": "{{champion}}は{{points}}ポイントで優勝し、2位の{{runnerUp}}に{{count}}ポイント差をつけました。",
     "titleGD": "{{champion}}と{{runnerUp}}は{{points}}ポイントで並びましたが、得失点差で{{champion}}が優勝しました。",
     "titleGF": "勝ち点と得失点差で並び、総得点で上回った{{champion}}が{{runnerUp}}を抑えて優勝しました。",
     "titleAlphabetical": "勝ち点、得失点差、総得点がすべて同じため、Data Forgeではクラブ名のアルファベット順で順位を決定しました。"
@@ -77,7 +81,14 @@
 
   "errors": {
     "generateFailed": "データを生成できませんでした。もう一度お試しください。",
-    "partialGeneration": "{{count}} 件を受信しました。データが不完全なため、エクスポートできません。"
+    "partialGeneration": "{{count}} 件を受信しました。データが不完全なため、エクスポートできません。",
+    "badRequest": "データ生成リクエストが無効です。",
+    "payloadTooLarge": "要求されたデータセットが大きすぎます。",
+    "rateLimit": "リクエストが多すぎます。しばらくしてから再試行してください。",
+    "serverError": "サーバーエラーが発生しました。再試行してください。",
+    "networkError": "サーバーに接続できません。",
+    "retryAfter": "再試行まで",
+    "timeout": "リクエストがタイムアウトしました。もう一度お試しください。"
   },
   "fieldEditor": {
     "fieldName": "フィールド名",
@@ -93,6 +104,12 @@
     "choiceHint": "選択肢をカンマで区切ってください。例：通常, レア, エピック。",
     "patternHint": "{digits:6} は6桁の数字、{letters:4} は4文字の英字、{choice:Red|Blue} は候補から1つを選びます。",
     "quickTemplates": "テンプレート:",
+    "templates": {
+      "orderId": "注文ID",
+      "userCode": "ユーザーコード",
+      "invoice": "請求書",
+      "productSku": "商品SKU"
+    },
     "types": {
       "personName": "氏名",
       "productName": "製品名",
@@ -117,11 +134,41 @@
   "validation": {
     "emptyName": "フィールド名を入力してください。",
     "duplicateName": "フィールド名は、大文字と小文字の違いに関係なく重複できません。",
-    "invalidNumber": "フィールド「{{name}}」：Min と Max には有効な整数を指定してください。Min は Max 以下である必要があります。",
+    "nameTooLong": "フィールド名は64文字以内で入力してください。",
+    "recordCountRange": "1〜{{max}}の整数を入力してください。",
+    "invalidNumber": "フィールド「{{name}}」：最小値と最大値には有効な整数を指定してください。最小値は最大値以下である必要があります。",
     "invalidString": "フィールド「{{name}}」：文字列の長さは1～100の範囲で指定してください。",
     "invalidChoice": "フィールド「{{name}}」：空でない選択肢を1つ以上入力し、空欄を削除してください。",
     "invalidDate": "フィールド「{{name}}」：開始日と終了日の両方が必要です。開始日は終了日より後にできません。",
-    "invalidPattern": "パターンが無効です。テンプレートを確認してください。"
+    "invalidPattern": "パターンが無効です。テンプレートを確認してください。",
+    "numericName": "フィールド名を数字のみにすることはできません。",
+    "cellLimitExceeded": "データセットのセル数（{{total}}）が上限（{{max}}）を超えています。レコード数またはフィールド数を減らしてください。",
+
+    "choiceLimit": "フィールド「{{name}}」：選択肢は最大20個、各100文字以内にしてください。",
+    "choiceRequired": "少なくとも1つの選択肢を入力してください。",
+    "choiceEmpty": "空の選択肢があります。内容を入力するか、削除してください。",
+    "choiceTooMany": "選択肢は最大20個までです。数を減らしてください。",
+    "choiceTooLong": "100文字を超える選択肢があります。短くしてください。",
+
+    "countInvalid": "1から{{max}}までの整数を入力してください。",
+
+    "numberMinInteger": "最小値は安全な整数である必要があります。",
+    "numberMaxInteger": "最大値は安全な整数である必要があります。",
+    "numberInvalidRange": "最小値は最大値以下にしてください。",
+
+    "stringLengthInteger": "文字列の長さは整数で指定してください。",
+    "stringLengthRange": "文字列の長さは1〜100の範囲で指定してください。",
+
+    "dateRequired": "開始日と終了日の両方を入力してください。",
+    "dateInvalid": "有効な日付を入力してください。",
+    "dateInvalidRange": "開始日は終了日以前にしてください。",
+
+    "patternRequired": "パターンを入力してください。",
+    "patternTokenLength": "数字または英字の文字数は1〜100の範囲で指定してください。",
+    "patternChoiceCount": "choiceトークンには2つ以上の選択肢が必要です。",
+    "patternChoiceEmpty": "choiceトークンの選択肢を空にすることはできません。",
+    "patternSyntax": "パターンの構文が無効です。下の説明を参照してください。",
+    "patternTooLong": "パターンは200文字以内で入力してください。"
   },
   "appDescription": "テスト用のダミーデータを生成します。",
   "configureDataset": "データセットの設定"

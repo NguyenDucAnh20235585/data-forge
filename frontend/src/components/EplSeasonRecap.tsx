@@ -52,7 +52,7 @@ export default function EplSeasonRecap({ recap }: Props) {
         </h3>
 
         <p className="mt-2 text-sm text-ink">
-          {champion.points} Pts · {styleName(champion.style)}
+          {champion.points} {t("eplRecap.points")} · {styleName(champion.style)}
         </p>
 
         <p className="mt-2 text-sm text-muted">
@@ -66,7 +66,7 @@ export default function EplSeasonRecap({ recap }: Props) {
             champion: champion.club,
             runnerUp: runnerUp.club,
             points: champion.points,
-            gap: titleGap,
+            count: titleGap,
           })}
         </p>
       </div>
@@ -87,13 +87,15 @@ export default function EplSeasonRecap({ recap }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-ink">{team.club}</p>
                   <p className="mt-1 text-xs text-muted">
-                    {styleName(team.style)} · GF {team.goalsFor}
-                    {" · "}GA {team.goalsAgainst}
+                    {styleName(team.style)} · {t("eplRecap.goalsFor")}{" "}
+                    {team.goalsFor}
+                    {" · "}
+                    {t("eplRecap.goalsAgainst")} {team.goalsAgainst}
                   </p>
                 </div>
 
                 <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">
-                  {team.points} pts
+                  {team.points} {t("eplRecap.points")}
                 </span>
               </div>
             </li>
@@ -116,13 +118,15 @@ export default function EplSeasonRecap({ recap }: Props) {
                   <p className="text-sm font-medium text-ink">{team.club}</p>
 
                   <p className="mt-1 text-xs text-muted">
-                    {styleName(team.style)} · GF {team.goalsFor}
-                    {" · "}GA {team.goalsAgainst}
+                    {styleName(team.style)} · {t("eplRecap.goalsFor")}{" "}
+                    {team.goalsFor}
+                    {" · "}
+                    {t("eplRecap.goalsAgainst")} {team.goalsAgainst}
                   </p>
                 </div>
 
                 <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">
-                  {team.points} pts
+                  {team.points} {t("eplRecap.points")}
                 </span>
               </div>
             </li>
@@ -143,7 +147,7 @@ export default function EplSeasonRecap({ recap }: Props) {
             {
               survivor: relegationBattle.survivor.club,
               relegated: relegationBattle.firstRelegated.club,
-              gap: relegationBattle.pointsGap,
+              count: relegationBattle.pointsGap,
               points: relegationBattle.survivor.points,
             },
           )}
