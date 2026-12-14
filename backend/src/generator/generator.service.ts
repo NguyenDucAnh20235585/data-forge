@@ -11,6 +11,7 @@ import type { CustomFieldDto } from './dto/generate-custom.dto';
 
 import {
   MAX_QUICK_RECORDS,
+  MAX_QUICK_STREAM_RECORDS,
   MAX_CUSTOM_RECORDS,
   MAX_CUSTOM_FIELDS,
   MAX_CUSTOM_CELLS,
@@ -124,7 +125,11 @@ export class GeneratorService {
     locale: DataLocale = 'en',
     batchSize = 50,
   ) {
-    if (!Number.isInteger(count) || count < 1 || count > MAX_QUICK_RECORDS) {
+    if (
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > MAX_QUICK_STREAM_RECORDS
+    ) {
       throw new BadRequestException('Invalid record count.');
     }
     if (preset === GeneratePreset.EPL_TABLE) {
