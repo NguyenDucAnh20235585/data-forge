@@ -9,7 +9,10 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { GeneratorService } from './generator.service';
-import { GenerateDataDto } from './dto/generate-data.dto';
+import {
+  GenerateDataDto,
+  GenerateQuickStreamDto,
+} from './dto/generate-data.dto';
 import { GenerateCustomDto } from './dto/generate-custom.dto';
 import { writeNdjson } from './write-ndjson';
 import { EplSeasonQueryDto } from './dto/epl-season-query.dto';
@@ -46,7 +49,7 @@ export class GeneratorController {
   @Post('quick/stream')
   @HttpCode(200)
   async generateQuickStream(
-    @Body() body: GenerateDataDto,
+    @Body() body: GenerateQuickStreamDto,
     @Res() res: Response,
   ) {
     const batches = this.generatorService.generateQuickBatches(

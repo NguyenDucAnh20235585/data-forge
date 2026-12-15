@@ -312,7 +312,7 @@ function App() {
             </button>
           </div>
 
-          <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
+          <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:gap-6">
             {mode === "quick" && (
               <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <label
@@ -360,32 +360,61 @@ function App() {
               </div>
             )}
 
-            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <label htmlFor="count" className="text-sm font-medium text-ink">
-                {t("configuration.numberOfRecords")}
-              </label>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <label htmlFor="count" className="text-sm font-medium text-ink">
+                  {t("configuration.numberOfRecords")}
+                </label>
 
-              <input
-                id="count"
-                aria-invalid={isCountInvalid || isCellLimitExceeded}
-                aria-describedby={
-                  isCountInvalid
-                    ? "count-error"
-                    : isCellLimitExceeded
-                      ? "cell-limit-error"
-                      : undefined
-                }
-                type="number"
-                min="1"
-                max={maxRecords}
-                value={effectiveCount}
-                disabled={isEplTable}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setCount(value === "" ? "" : Number(value));
-                }}
-                className={`${baseInputClass} w-32 border-control-outline px-3 py-2.5 transition-colors`}
-              />
+                <input
+                  id="count"
+                  aria-invalid={isCountInvalid || isCellLimitExceeded}
+                  aria-describedby={
+                    isCountInvalid
+                      ? "count-error"
+                      : isCellLimitExceeded
+                        ? "cell-limit-error"
+                        : undefined
+                  }
+                  type="number"
+                  min="1"
+                  max={maxRecords}
+                  value={effectiveCount}
+                  disabled={isEplTable}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setCount(value === "" ? "" : Number(value));
+                  }}
+                  className={`${baseInputClass} w-32 px-3 py-2.5 transition-colors ${
+                    isCountInvalid || isCellLimitExceeded
+                      ? "border-red-600 dark:border-red-400"
+                      : "border-control-outline"
+                  }`}
+                />
+              </div>
+
+              {isCountInvalid && (
+                <p
+                  id="count-error"
+                  role="alert"
+                  className="min-w-0 text-sm text-red-600 dark:text-red-400"
+                >
+                  {t("validation.recordCountRange", { max: maxRecords })}
+                </p>
+              )}
+
+              {isCellLimitExceeded && (
+                <p
+                  id="cell-limit-error"
+                  role="alert"
+                  className="min-w-0 text-sm text-red-600 dark:text-red-400"
+                >
+                  {t("validation.cellLimitExceeded", {
+                    max: MAX_CUSTOM_CELLS,
+                    total: totalCells,
+                  })}
+                </p>
+              )}
             </div>
           </div>
 
@@ -418,29 +447,6 @@ function App() {
               >
                 {t("configuration.cancel")}
               </button>
-            )}
-
-            {isCountInvalid && (
-              <p
-                id="count-error"
-                role="alert"
-                className="min-w-0 text-sm text-red-600 dark:text-red-400"
-              >
-                {t("validation.recordCountRange", { max: maxRecords })}
-              </p>
-            )}
-
-            {isCellLimitExceeded && (
-              <p
-                id="cell-limit-error"
-                role="alert"
-                className="min-w-0 text-sm text-red-600 dark:text-red-400"
-              >
-                {t("validation.cellLimitExceeded", {
-                  max: MAX_CUSTOM_CELLS,
-                  total: totalCells,
-                })}
-              </p>
             )}
 
             <button

@@ -157,7 +157,7 @@ describe('GeneratorService', () => {
       type: 'number' as const,
     }));
 
-    expect(() => [...service.generateCustomBatches(4001, fields)]).toThrow(
+    expect(() => [...service.generateCustomBatches(20_001, fields)]).toThrow(
       'Generation request is too large.',
     );
   });

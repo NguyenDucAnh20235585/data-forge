@@ -1,6 +1,9 @@
 import { IsEnum, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import type { DataLocale } from '../faker-locale';
-import { MAX_QUICK_RECORDS } from '../generatorLimits';
+import {
+  MAX_QUICK_RECORDS,
+  MAX_QUICK_STREAM_RECORDS,
+} from '../generatorLimits';
 
 export enum GeneratePreset {
   USERS = 'users',
@@ -12,12 +15,7 @@ export enum GeneratePreset {
   API_LOGS = 'apiLogs',
 }
 
-export class GenerateDataDto {
-  @IsInt()
-  @Min(1)
-  @Max(MAX_QUICK_RECORDS)
-  count!: number;
-
+export class GenerateDataOptionsDto {
   @IsOptional()
   @IsEnum(GeneratePreset)
   preset?: GeneratePreset;
@@ -25,4 +23,18 @@ export class GenerateDataDto {
   @IsOptional()
   @IsIn(['en', 'vi', 'ja'])
   locale?: DataLocale;
+}
+
+export class GenerateDataDto extends GenerateDataOptionsDto {
+  @IsInt()
+  @Min(1)
+  @Max(MAX_QUICK_RECORDS)
+  count!: number;
+}
+
+export class GenerateQuickStreamDto extends GenerateDataOptionsDto {
+  @IsInt()
+  @Min(1)
+  @Max(MAX_QUICK_STREAM_RECORDS)
+  count!: number;
 }

@@ -20,7 +20,7 @@ Built as a personal project to practice fullstack development, API integration, 
 - English, Vietnamese, and Japanese support
 - Responsive interface
 - NDJSON streaming for Quick and Custom generation
-- Support for up to 10,000 records per streaming request
+- Support for up to 50,000 records per streaming request
 - Generation cancellation with partial data preservation
 - Detailed API error handling with preservation of previously generated data
 - Dark mode with persistent user preferences
@@ -73,10 +73,10 @@ Local development uses default localhost settings.
 
 | Limit          |   JSON | Streaming |
 | -------------- | -----: | --------: |
-| Quick records  | 10,000 |    10,000 |
-| Custom records |  1,000 |    10,000 |
+| Quick records  | 10,000 |    50,000 |
+| Custom records |  1,000 |    50,000 |
 | Custom fields  |     50 |        50 |
-| Custom cells   | 20,000 |   200,000 |
+| Custom cells   | 20,000 | 1,000,000 |
 | Response size  |  2 MiB |    24 MiB |
 
 The frontend uses streaming endpoints for Quick and Custom generation. JSON endpoints remain available for direct API integration and smaller datasets.
@@ -131,7 +131,7 @@ GitHub Actions automatically runs build, lint, and tests for both frontend and b
 
 Quick and Custom generation use NDJSON streaming to deliver data in batches and update generation progress in real time.
 
-Streaming supports up to 10,000 records per request. Custom generation is also subject to field count and total cell limits.
+Streaming supports up to 50,000 records per request. Custom generation is also subject to field count and total cell limits. All streaming requests remain subject to the 24 MiB response size limit.
 
 The backend includes input validation, rate limiting, response size estimation, and response size protection.
 
